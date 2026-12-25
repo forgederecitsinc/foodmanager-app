@@ -104,6 +104,12 @@ export interface DailyGoals {
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export interface ExtraGroceryItem {
+  id: string;
+  label: string;
+  checked: boolean;
+}
+
 export interface AppState {
   version: number;
   updatedAt: string;
@@ -114,5 +120,7 @@ export interface AppState {
   /** Key: `${date}::${seriesId}::${slot}::${mealId}` -> ISO timestamp */
   eatenOccurrences: Record<string, string>;
   achievements: Achievement[];
+  groceryChecked?: Record<string, boolean>;
+  extraGroceryItems?: ExtraGroceryItem[];
   theme: ThemeMode;
 }

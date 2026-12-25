@@ -308,6 +308,20 @@ export function MealsView({
               />
               <span>Auto-calculate calories from macros (P×4 + C×4 + F×9)</span>
             </label>
+            <div>
+              <label className="block text-xs text-zinc-500 mb-1">
+                Ingredients (used for Auto Grocery List)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g., 200g chicken thighs, 150g quinoa, 100g tomatoes"
+                value={editingMeal.notes ?? ''}
+                onChange={(e) =>
+                  setEditingMeal({ ...editingMeal, notes: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
+              />
+            </div>
             <button
               type="submit"
               className="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm transition"

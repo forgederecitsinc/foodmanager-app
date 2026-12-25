@@ -324,6 +324,70 @@ export function useAppState() {
     [mutate]
   );
 
+  const toggleGroceryItem = useCallback(
+    (key: string) => {
+      mutate((prev) => {
+        const nextChecked = { ...(prev.groceryChecked ?? {}) };
+        if (nextChecked[key]) {
+          delete nextChecked[key];
+        } else {
+          nextChecked[key] = true;
+        }
+        return { ...prev, groceryChecked: nextChecked };
+      });
+    },
+    [mutate]
+  );
+
+  const addExtraGroceryItem = useCallback(
+    (label: string) => {
+      const trimmed = label.trim();
+      if (!trimmed) return;
+      mutate((prev) => ({
+        ...prev,
+        extraGroceryItems: [
+          ...(prev.extraGroceryItems ?? []),
+          { id: uid('groc'), label: trimmed, checked: false },
+        ],
+      }));
+    },
+    [mutate]
+  );
+
+  const toggleExtraGroceryItem = useCallback(
+    (id: string) => {
+      mutate((prev) => ({
+        ...prev,
+        extraGroceryItems: (prev.extraGroceryItems ?? []).map((item) =>
+          item.id === id ? { ...item, checked: !item.checked } : item
+        ),
+      }));
+    },
+    [mutate]
+  );
+
+  const deleteExtraGroceryItem = useCallback(
+    (id: string) => {
+      mutate((prev) => ({
+        ...prev,
+        extraGroceryItems: (prev.extraGroceryItems ?? []).filter(
+          (item) => item.id !== id
+        ),
+      }));
+    },
+    [mutate]
+  );
+
+  const clearCheckedGrocery = useCallback(() => {
+    mutate((prev) => ({
+      ...prev,
+      groceryChecked: {},
+      extraGroceryItems: (prev.extraGroceryItems ?? []).filter(
+        (item) => !item.checked
+      ),
+    }));
+  }, [mutate]);
+
   const replaceState = useCallback((next: AppState) => {
     setState(migrateState(next));
   }, []);
@@ -352,6 +416,11 @@ export function useAppState() {
     deleteAchievement,
     updateGoals,
     setTheme,
+    toggleGroceryItem,
+    addExtraGroceryItem,
+    toggleExtraGroceryItem,
+    deleteExtraGroceryItem,
+    clearCheckedGrocery,
     replaceState,
     resetState,
   };

@@ -14,6 +14,7 @@ import {
   calculateCaloriesFromMacros,
   scaleNutritionByGrams,
 } from '../foodSearch';
+import { buildGroceryList } from '../grocery';
 import {
   getDayTotals,
   getResolvedMealsForDate,
@@ -196,5 +197,26 @@ describe('Recurrence & Meal Resolution', () => {
     );
     expect(migrated.meals.some((m) => m.id === 'custom-1')).toBe(true);
     expect(migrated.series.length).toBe(0);
+  });
+
+  it('builds aggregated grocery list from scheduled calendar meals', () => {
+    const state = createInitialState();
+    const today = getTodayKey();
+    state.series.push({
+      id: 's-oats',
+      kind: 'meal',
+      mealId: 'meal-berry-oats',
+      servings: 1,
+      startDate: today,
+      recurrence: { type: 'daily', untilDate: addDays(today, 2) },
+      excludedDates: [],
+    });
+
+    const list = buildGroceryList(state, today, 7);
+    const oats = list.find((i) => i.name === 'oats');
+    expect(oats).toBeDefined();
+    expect(oats?.amount).toBe(180); // 60g * 3 days
+    expect(oats?.unit).toBe('g');
+    expect(oats?.occurrences).toBe(3);
   });
 });

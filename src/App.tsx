@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Settings,
+  ShoppingBag,
   Trophy,
   Utensils,
   X,
@@ -17,11 +18,18 @@ import { computeGamificationStats } from './utils/gamification';
 import { getResolvedMealsForDate } from './utils/recurrence';
 import { AchievementsView } from './views/AchievementsView';
 import { CalendarView } from './views/CalendarView';
+import { GroceryView } from './views/GroceryView';
 import { MealsView } from './views/MealsView';
 import { SettingsView } from './views/SettingsView';
 import { TodayView } from './views/TodayView';
 
-type Tab = 'today' | 'calendar' | 'meals' | 'achievements' | 'settings';
+type Tab =
+  | 'today'
+  | 'calendar'
+  | 'meals'
+  | 'grocery'
+  | 'achievements'
+  | 'settings';
 
 export function App() {
   const {
@@ -42,6 +50,11 @@ export function App() {
     deleteAchievement,
     updateGoals,
     setTheme,
+    toggleGroceryItem,
+    addExtraGroceryItem,
+    toggleExtraGroceryItem,
+    deleteExtraGroceryItem,
+    clearCheckedGrocery,
     replaceState,
     resetState,
   } = useAppState();
@@ -72,6 +85,7 @@ export function App() {
       { id: 'today', label: 'Today', icon: CheckCircle2 },
       { id: 'calendar', label: 'Calendar', icon: CalendarDays },
       { id: 'meals', label: 'Meals', icon: Utensils },
+      { id: 'grocery', label: 'Grocery', icon: ShoppingBag },
       { id: 'achievements', label: 'Quests', icon: Trophy },
       { id: 'settings', label: 'Settings', icon: Settings },
     ];
@@ -175,6 +189,17 @@ export function App() {
           />
         )}
 
+        {tab === 'grocery' && (
+          <GroceryView
+            state={state}
+            onToggleItem={toggleGroceryItem}
+            onAddExtra={addExtraGroceryItem}
+            onToggleExtra={toggleExtraGroceryItem}
+            onDeleteExtra={deleteExtraGroceryItem}
+            onClearChecked={clearCheckedGrocery}
+          />
+        )}
+
         {tab === 'achievements' && (
           <AchievementsView
             achievements={state.achievements}
@@ -197,8 +222,8 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/80 px-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-5 h-15">
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/80 px-1 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-6 h-15">
           {navItems.map((n) => {
             const Icon = n.icon;
             const active = tab === n.id;
