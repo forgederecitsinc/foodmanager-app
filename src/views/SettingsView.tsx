@@ -1,6 +1,18 @@
-import { useRef, useState } from 'react';
-import { Download, RotateCcw, Upload, Check, AlertCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Download,
+  RotateCcw,
+  Upload,
+  Check,
+  AlertCircle,
+  Smartphone,
+} from 'lucide-react';
 import type { AppState, DailyGoals, ThemeMode } from '../types';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface SettingsViewProps {
   state: AppState;
@@ -21,7 +33,30 @@ export function SettingsView({
   const [goalsSaved, setGoalsSaved] = useState(false);
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setIsStandalone(
+      window.matchMedia('(display-mode: standalone)').matches ||
+        Boolean((navigator as { standalone?: boolean }).standalone)
+    );
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   const handleSaveGoals = (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,6 +197,33 @@ export function SettingsView({
           ))}
         </div>
       </div>
+
+      {/* Install App (PWA) */}
+      {!isStandalone && (
+        <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-emerald-500" />
+            <h2 className="font-semibold text-sm tracking-tight">
+              Install Mobile App
+            </h2>
+          </div>
+          {installPrompt ? (
+            <button
+              type="button"
+              onClick={handleInstall}
+              className="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium text-xs hover:opacity-90 transition"
+            >
+              Add MealQuest to Home Screen
+            </button>
+          ) : (
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              On iPhone/iPad (Safari), tap <strong>Share</strong> →{' '}
+              <strong>Add to Home Screen</strong>. On Android (Chrome), open the
+              browser menu → <strong>Install app</strong>.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Backup & Reset */}
       <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
