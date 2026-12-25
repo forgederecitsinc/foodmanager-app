@@ -65,8 +65,28 @@ describe('Recurrence & Meal Resolution', () => {
   it('computes eaten totals and unlocks First Bite achievement', () => {
     const state = createInitialState();
     const today = getTodayKey();
+    state.meals.push({
+      id: 'm-test',
+      name: 'Test Bowl',
+      emoji: '🥗',
+      calories: 500,
+      protein: 40,
+      carbs: 50,
+      fat: 15,
+      defaultSlot: 'lunch',
+    });
+    state.series.push({
+      id: 's-test',
+      kind: 'meal',
+      mealId: 'm-test',
+      servings: 1,
+      startDate: today,
+      recurrence: { type: 'daily', untilDate: addDays(today, 3) },
+      excludedDates: [],
+    });
+
     const meals = getResolvedMealsForDate(state, today);
-    expect(meals.length).toBe(4);
+    expect(meals.length).toBe(1);
 
     // Mark first meal eaten
     const first = meals[0];
@@ -150,19 +170,19 @@ describe('Recurrence & Meal Resolution', () => {
     });
   });
 
-  it('automatically migrates v1 state to latest pantry meals while keeping custom meals', () => {
-    const v1State = {
+  it('automatically removes built-in starter meals while keeping custom meals', () => {
+    const v2State = {
       ...createInitialState(),
-      version: 1,
+      version: 2,
       meals: [
         {
-          id: 'meal-oatmeal',
-          name: 'Old Oatmeal',
+          id: 'meal-berry-oats',
+          name: 'Berry Almond Protein Oats',
           emoji: '🥣',
-          calories: 400,
-          protein: 30,
-          carbs: 50,
-          fat: 8,
+          calories: 447,
+          protein: 20,
+          carbs: 58,
+          fat: 15,
           defaultSlot: 'breakfast' as const,
         },
         {
@@ -180,7 +200,7 @@ describe('Recurrence & Meal Resolution', () => {
         {
           id: 'series-starter',
           kind: 'template' as const,
-          templateId: 'tpl-balanced',
+          templateId: 'tpl-pantry-balanced',
           servings: 1,
           startDate: '2026-12-25',
           recurrence: { type: 'daily' as const, untilDate: '2026-12-31' },
@@ -189,11 +209,10 @@ describe('Recurrence & Meal Resolution', () => {
       ],
     };
 
-    const migrated = migrateState(v1State);
+    const migrated = migrateState(v2State);
     expect(migrated.version).toBe(CURRENT_DATA_VERSION);
-    expect(migrated.meals.some((m) => m.id === 'meal-oatmeal')).toBe(false);
-    expect(migrated.meals.some((m) => m.id === 'meal-berry-oats')).toBe(true);
+    expect(migrated.meals.some((m) => m.id === 'meal-berry-oats')).toBe(false);
     expect(migrated.meals.some((m) => m.id === 'custom-1')).toBe(true);
-    expect(migrated.series[0].templateId).toBe('tpl-pantry-balanced');
+    expect(migrated.series.length).toBe(0);
   });
 });
