@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState } from '../../data/defaults';
+import {
+  CURRENT_DATA_VERSION,
+  createInitialState,
+  migrateState,
+} from '../../data/defaults';
 import { addDays, getTodayKey } from '../date';
 import {
   computeGamificationStats,
@@ -144,5 +148,52 @@ describe('Recurrence & Meal Resolution', () => {
       carbs: 0,
       fat: 5,
     });
+  });
+
+  it('automatically migrates v1 state to latest pantry meals while keeping custom meals', () => {
+    const v1State = {
+      ...createInitialState(),
+      version: 1,
+      meals: [
+        {
+          id: 'meal-oatmeal',
+          name: 'Old Oatmeal',
+          emoji: '🥣',
+          calories: 400,
+          protein: 30,
+          carbs: 50,
+          fat: 8,
+          defaultSlot: 'breakfast' as const,
+        },
+        {
+          id: 'custom-1',
+          name: 'My Custom Shake',
+          emoji: '🥤',
+          calories: 300,
+          protein: 30,
+          carbs: 20,
+          fat: 10,
+          defaultSlot: 'snack' as const,
+        },
+      ],
+      series: [
+        {
+          id: 'series-starter',
+          kind: 'template' as const,
+          templateId: 'tpl-balanced',
+          servings: 1,
+          startDate: '2026-12-25',
+          recurrence: { type: 'daily' as const, untilDate: '2026-12-31' },
+          excludedDates: [],
+        },
+      ],
+    };
+
+    const migrated = migrateState(v1State);
+    expect(migrated.version).toBe(CURRENT_DATA_VERSION);
+    expect(migrated.meals.some((m) => m.id === 'meal-oatmeal')).toBe(false);
+    expect(migrated.meals.some((m) => m.id === 'meal-berry-oats')).toBe(true);
+    expect(migrated.meals.some((m) => m.id === 'custom-1')).toBe(true);
+    expect(migrated.series[0].templateId).toBe('tpl-pantry-balanced');
   });
 });

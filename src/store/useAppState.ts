@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { createInitialState } from '../data/defaults';
+import { createInitialState, migrateState } from '../data/defaults';
 import type {
   Achievement,
   AppState,
@@ -25,7 +25,7 @@ function loadState(): AppState {
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as AppState;
     if (!parsed || !Array.isArray(parsed.meals)) return createInitialState();
-    return parsed;
+    return migrateState(parsed);
   } catch {
     return createInitialState();
   }
@@ -406,7 +406,7 @@ export function useAppState() {
   );
 
   const replaceState = useCallback((next: AppState) => {
-    setState(next);
+    setState(migrateState(next));
   }, []);
 
   const resetState = useCallback(() => {

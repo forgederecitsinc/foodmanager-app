@@ -183,10 +183,67 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
+export const CURRENT_DATA_VERSION = 2;
+
+const LEGACY_V1_MEAL_IDS = new Set([
+  'meal-oatmeal',
+  'meal-eggs-toast',
+  'meal-chicken-rice',
+  'meal-salmon-quinoa',
+  'meal-greek-yogurt',
+  'meal-protein-shake',
+]);
+
+const LEGACY_V1_TEMPLATE_IDS = new Set(['tpl-balanced']);
+
+export function migrateState(state: AppState): AppState {
+  if ((state.version ?? 1) >= CURRENT_DATA_VERSION) {
+    return state;
+  }
+
+  const defaultMealIds = new Set(DEFAULT_MEALS.map((m) => m.id));
+  const customMeals = (state.meals ?? []).filter(
+    (m) => !LEGACY_V1_MEAL_IDS.has(m.id) && !defaultMealIds.has(m.id)
+  );
+
+  const defaultTemplateIds = new Set(DEFAULT_TEMPLATES.map((t) => t.id));
+  const customTemplates = (state.templates ?? []).filter(
+    (t) => !LEGACY_V1_TEMPLATE_IDS.has(t.id) && !defaultTemplateIds.has(t.id)
+  );
+
+  const existingAchMap = new Map(
+    (state.achievements ?? []).map((a) => [a.id, a])
+  );
+  const defaultAchIds = new Set(DEFAULT_ACHIEVEMENTS.map((a) => a.id));
+  const mergedDefaultAchs = DEFAULT_ACHIEVEMENTS.map((a) => {
+    const prev = existingAchMap.get(a.id);
+    return prev?.unlockedAt ? { ...a, unlockedAt: prev.unlockedAt } : a;
+  });
+  const customAchs = (state.achievements ?? []).filter(
+    (a) => !defaultAchIds.has(a.id)
+  );
+
+  const migratedSeries = (state.series ?? []).map((s) =>
+    s.id === 'series-starter' && s.templateId === 'tpl-balanced'
+      ? { ...s, templateId: 'tpl-pantry-balanced' }
+      : s
+  );
+
+  return {
+    ...state,
+    version: CURRENT_DATA_VERSION,
+    updatedAt: new Date().toISOString(),
+    meals: [...DEFAULT_MEALS, ...customMeals],
+    templates: [...DEFAULT_TEMPLATES, ...customTemplates],
+    achievements: [...mergedDefaultAchs, ...customAchs],
+    series: migratedSeries,
+  };
+}
+
 export function createInitialState(): AppState {
   const today = getTodayKey();
   return {
-    version: 1,
+    version: CURRENT_DATA_VERSION,
     updatedAt: new Date().toISOString(),
     goals: {
       calories: 2000,
