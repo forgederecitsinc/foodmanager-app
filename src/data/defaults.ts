@@ -1,9 +1,154 @@
 import type { Achievement, AppState, DayTemplate, Meal } from '../types';
-import { getTodayKey } from '../utils/date';
+import { addDays, getTodayKey } from '../utils/date';
 
-export const DEFAULT_MEALS: Meal[] = [];
+export const DEFAULT_MEALS: Meal[] = [
+  {
+    id: 'meal-berry-oats',
+    name: 'Berry Almond Protein Oats',
+    emoji: '🥣',
+    calories: 447,
+    protein: 20,
+    carbs: 58,
+    fat: 15,
+    defaultSlot: 'breakfast',
+    notes: '60g oats, 250ml 2% milk, 100g frozen strawberries & blueberries, 15g almonds',
+  },
+  {
+    id: 'meal-omelette-rava',
+    name: 'Mushroom Tomato Omelette & Rava',
+    emoji: '🍳',
+    calories: 469,
+    protein: 25,
+    carbs: 36,
+    fat: 25,
+    defaultSlot: 'breakfast',
+    notes: '3 eggs, 100g mushrooms, 80g tomatoes, 40g onions, 40g rava, 10g olive oil, salt & pepper',
+  },
+  {
+    id: 'meal-rava-berry-porridge',
+    name: 'Warm 3% Milk Rava Berry Porridge',
+    emoji: '🍯',
+    calories: 402,
+    protein: 15,
+    carbs: 54,
+    fat: 14,
+    defaultSlot: 'breakfast',
+    notes: '50g rava, 250ml 3% milk, 80g frozen strawberries & blueberries, 10g almonds',
+  },
+  {
+    id: 'meal-lemon-chicken-quinoa',
+    name: 'Lemon Rosemary Chicken & Quinoa',
+    emoji: '🍗',
+    calories: 511,
+    protein: 46,
+    carbs: 39,
+    fat: 19,
+    defaultSlot: 'lunch',
+    notes: '200g skinless boneless chicken thighs, 160g cooked quinoa, 100g tomatoes, 50g onions, lemon, dried rosemary, 10g olive oil, salt & pepper',
+  },
+  {
+    id: 'meal-tallow-chicken-barley',
+    name: 'Tallow Chicken & Mushroom Barley',
+    emoji: '🍄',
+    calories: 518,
+    protein: 45,
+    carbs: 44,
+    fat: 18,
+    defaultSlot: 'lunch',
+    notes: '200g skinless boneless chicken thighs, 160g cooked barley, 120g mushrooms, 50g onions, 10g beef tallow, dried rosemary, salt & pepper',
+  },
+  {
+    id: 'meal-chicken-brown-rice',
+    name: 'Skillet Chicken Thighs & Brown Rice',
+    emoji: '🍚',
+    calories: 502,
+    protein: 44,
+    carbs: 41,
+    fat: 18,
+    defaultSlot: 'lunch',
+    notes: '200g skinless boneless chicken thighs, 160g cooked brown rice, 100g tomatoes, 100g mushrooms, 10g olive oil, salt & pepper',
+  },
+  {
+    id: 'meal-rosemary-lamb-potatoes',
+    name: 'Rosemary Lamb & Tallow Potatoes',
+    emoji: '🥩',
+    calories: 570,
+    protein: 40,
+    carbs: 35,
+    fat: 30,
+    defaultSlot: 'dinner',
+    notes: '200g butterflied lamb, 200g potatoes, 10g beef tallow, lemon, dried rosemary, salt & pepper',
+  },
+  {
+    id: 'meal-wings-quinoa',
+    name: 'Lemon Rosemary Wings & Quinoa',
+    emoji: '🍗',
+    calories: 554,
+    protein: 44,
+    carbs: 36,
+    fat: 26,
+    defaultSlot: 'dinner',
+    notes: '220g chicken wings, 150g cooked quinoa, 100g tomatoes, 100g mushrooms, lemon, dried rosemary, 8g olive oil, salt & pepper',
+  },
+  {
+    id: 'meal-orange-choc-almonds',
+    name: 'Orange, Choc Almonds & 2% Milk',
+    emoji: '🍊',
+    calories: 301,
+    protein: 10,
+    carbs: 36,
+    fat: 13,
+    defaultSlot: 'snack',
+    notes: '1 orange, 25g chocolate covered almonds, 200ml 2% milk',
+  },
+  {
+    id: 'meal-berry-milkshake',
+    name: '3% Milk Berry & Almond Shake',
+    emoji: '🥤',
+    calories: 313,
+    protein: 14,
+    carbs: 26,
+    fat: 17,
+    defaultSlot: 'snack',
+    notes: '300ml 3% milk, 120g frozen strawberries & blueberries, 15g almonds',
+  },
+];
 
-export const DEFAULT_TEMPLATES: DayTemplate[] = [];
+export const DEFAULT_TEMPLATES: DayTemplate[] = [
+  {
+    id: 'tpl-pantry-quinoa-lamb',
+    name: 'High-Protein Quinoa & Lamb Day',
+    emoji: '⚡',
+    items: [
+      { mealId: 'meal-omelette-rava', slot: 'breakfast', servings: 1 },
+      { mealId: 'meal-lemon-chicken-quinoa', slot: 'lunch', servings: 1 },
+      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'dinner', servings: 1 },
+      { mealId: 'meal-berry-milkshake', slot: 'snack', servings: 1 },
+    ],
+  },
+  {
+    id: 'tpl-barley-wings',
+    name: 'Barley, Wings & Berry Oats Day',
+    emoji: '🔥',
+    items: [
+      { mealId: 'meal-berry-oats', slot: 'breakfast', servings: 1 },
+      { mealId: 'meal-tallow-chicken-barley', slot: 'lunch', servings: 1 },
+      { mealId: 'meal-wings-quinoa', slot: 'dinner', servings: 1 },
+      { mealId: 'meal-orange-choc-almonds', slot: 'snack', servings: 1 },
+    ],
+  },
+  {
+    id: 'tpl-rice-rava',
+    name: 'Brown Rice & Rava Comfort Day',
+    emoji: '🌾',
+    items: [
+      { mealId: 'meal-rava-berry-porridge', slot: 'breakfast', servings: 1 },
+      { mealId: 'meal-chicken-brown-rice', slot: 'lunch', servings: 1 },
+      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'dinner', servings: 1 },
+      { mealId: 'meal-orange-choc-almonds', slot: 'snack', servings: 1 },
+    ],
+  },
+];
 
 export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   {
@@ -71,7 +216,7 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-export const CURRENT_DATA_VERSION = 3;
+export const CURRENT_DATA_VERSION = 4;
 
 const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-oatmeal',
@@ -101,14 +246,15 @@ export function migrateState(state: AppState): AppState {
     return state;
   }
 
+  const defaultMealIds = new Set(DEFAULT_MEALS.map((m) => m.id));
   const customMeals = (state.meals ?? []).filter(
-    (m) => !LEGACY_DEFAULT_MEAL_IDS.has(m.id)
+    (m) => !LEGACY_DEFAULT_MEAL_IDS.has(m.id) && !defaultMealIds.has(m.id)
   );
+
+  const defaultTemplateIds = new Set(DEFAULT_TEMPLATES.map((t) => t.id));
   const customTemplates = (state.templates ?? []).filter(
-    (t) => !LEGACY_DEFAULT_TEMPLATE_IDS.has(t.id)
-  );
-  const migratedSeries = (state.series ?? []).filter(
-    (s) => s.id !== 'series-starter'
+    (t) =>
+      !LEGACY_DEFAULT_TEMPLATE_IDS.has(t.id) && !defaultTemplateIds.has(t.id)
   );
 
   const existingAchMap = new Map(
@@ -123,19 +269,45 @@ export function migrateState(state: AppState): AppState {
     (a) => !defaultAchIds.has(a.id)
   );
 
+  const today = getTodayKey();
+  const hasStarterSeries = (state.series ?? []).some(
+    (s) => s.id === 'series-starter'
+  );
+  const migratedSeries = hasStarterSeries
+    ? (state.series ?? []).map((s) =>
+        s.id === 'series-starter'
+          ? { ...s, templateId: 'tpl-pantry-quinoa-lamb' }
+          : s
+      )
+    : [
+        ...(state.series ?? []),
+        {
+          id: 'series-starter',
+          kind: 'template' as const,
+          templateId: 'tpl-pantry-quinoa-lamb',
+          servings: 1,
+          startDate: today,
+          recurrence: {
+            type: 'daily' as const,
+            untilDate: addDays(today, 6),
+          },
+          excludedDates: [],
+        },
+      ];
+
   return {
     ...state,
     version: CURRENT_DATA_VERSION,
     updatedAt: new Date().toISOString(),
-    meals: customMeals,
-    templates: customTemplates,
+    meals: [...DEFAULT_MEALS, ...customMeals],
+    templates: [...DEFAULT_TEMPLATES, ...customTemplates],
     series: migratedSeries,
     achievements: [...mergedDefaultAchs, ...customAchs],
   };
 }
 
 export function createInitialState(): AppState {
-  void getTodayKey();
+  const today = getTodayKey();
   return {
     version: CURRENT_DATA_VERSION,
     updatedAt: new Date().toISOString(),
@@ -147,7 +319,20 @@ export function createInitialState(): AppState {
     },
     meals: DEFAULT_MEALS,
     templates: DEFAULT_TEMPLATES,
-    series: [],
+    series: [
+      {
+        id: 'series-starter',
+        kind: 'template',
+        templateId: 'tpl-pantry-quinoa-lamb',
+        servings: 1,
+        startDate: today,
+        recurrence: {
+          type: 'daily',
+          untilDate: addDays(today, 6),
+        },
+        excludedDates: [],
+      },
+    ],
     entries: [],
     eatenOccurrences: {},
     achievements: DEFAULT_ACHIEVEMENTS,

@@ -86,7 +86,7 @@ describe('Recurrence & Meal Resolution', () => {
     });
 
     const meals = getResolvedMealsForDate(state, today);
-    expect(meals.length).toBe(1);
+    expect(meals.length).toBe(5);
 
     // Mark first meal eaten
     const first = meals[0];
@@ -170,21 +170,11 @@ describe('Recurrence & Meal Resolution', () => {
     });
   });
 
-  it('automatically removes built-in starter meals while keeping custom meals', () => {
-    const v2State = {
+  it('automatically migrates older state to latest pantry meals while keeping custom meals', () => {
+    const v3State = {
       ...createInitialState(),
-      version: 2,
+      version: 3,
       meals: [
-        {
-          id: 'meal-berry-oats',
-          name: 'Berry Almond Protein Oats',
-          emoji: '🥣',
-          calories: 447,
-          protein: 20,
-          carbs: 58,
-          fat: 15,
-          defaultSlot: 'breakfast' as const,
-        },
         {
           id: 'custom-1',
           name: 'My Custom Shake',
@@ -196,23 +186,17 @@ describe('Recurrence & Meal Resolution', () => {
           defaultSlot: 'snack' as const,
         },
       ],
-      series: [
-        {
-          id: 'series-starter',
-          kind: 'template' as const,
-          templateId: 'tpl-pantry-balanced',
-          servings: 1,
-          startDate: '2026-12-25',
-          recurrence: { type: 'daily' as const, untilDate: '2026-12-31' },
-          excludedDates: [],
-        },
-      ],
+      series: [],
     };
 
-    const migrated = migrateState(v2State);
+    const migrated = migrateState(v3State);
     expect(migrated.version).toBe(CURRENT_DATA_VERSION);
-    expect(migrated.meals.some((m) => m.id === 'meal-berry-oats')).toBe(false);
+    expect(migrated.meals.some((m) => m.id === 'meal-omelette-rava')).toBe(
+      true
+    );
     expect(migrated.meals.some((m) => m.id === 'custom-1')).toBe(true);
-    expect(migrated.series.length).toBe(0);
+    expect(
+      migrated.series.some((s) => s.templateId === 'tpl-pantry-quinoa-lamb')
+    ).toBe(true);
   });
 });
