@@ -1,0 +1,275 @@
+import { useState } from 'react';
+import { X, Plus } from 'lucide-react';
+import type { DayMealEntry, Meal, MealSlot } from '../types';
+
+interface QuickAddModalProps {
+  date: string;
+  initialSlot: MealSlot;
+  meals: Meal[];
+  onClose: () => void;
+  onAdd: (entry: Omit<DayMealEntry, 'id'>) => void;
+}
+
+export function QuickAddModal({
+  date,
+  initialSlot,
+  meals,
+  onClose,
+  onAdd,
+}: QuickAddModalProps) {
+  const [mode, setMode] = useState<'library' | 'custom'>(
+    meals.length > 0 ? 'library' : 'custom'
+  );
+  const [selectedMealId, setSelectedMealId] = useState(meals[0]?.id ?? '');
+  const [slot, setSlot] = useState<MealSlot>(initialSlot);
+  const [servings, setServings] = useState(1);
+  const [markEaten, setMarkEaten] = useState(true);
+
+  const [name, setName] = useState('');
+  const [emoji, setEmoji] = useState('🥗');
+  const [calories, setCalories] = useState(350);
+  const [protein, setProtein] = useState(25);
+  const [carbs, setCarbs] = useState(35);
+  const [fat, setFat] = useState(12);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const now = new Date().toISOString();
+
+    if (mode === 'library') {
+      const m = meals.find((x) => x.id === selectedMealId);
+      if (!m) return;
+      onAdd({
+        date,
+        mealId: m.id,
+        name: m.name,
+        emoji: m.emoji,
+        calories: m.calories,
+        protein: m.protein,
+        carbs: m.carbs,
+        fat: m.fat,
+        slot,
+        servings,
+        eaten: markEaten,
+        eatenAt: markEaten ? now : undefined,
+      });
+    } else {
+      if (!name.trim()) return;
+      onAdd({
+        date,
+        name: name.trim(),
+        emoji: emoji || '🍽️',
+        calories: Math.max(0, calories),
+        protein: Math.max(0, protein),
+        carbs: Math.max(0, carbs),
+        fat: Math.max(0, fat),
+        slot,
+        servings: 1,
+        eaten: markEaten,
+        eatenAt: markEaten ? now : undefined,
+      });
+    }
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+      <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold">Quick Add Meal</h2>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => setMode('library')}
+              disabled={meals.length === 0}
+              className={`py-2 text-sm font-medium rounded-lg transition ${
+                mode === 'library'
+                  ? 'bg-white dark:bg-slate-700 shadow-xs'
+                  : 'text-slate-500'
+              }`}
+            >
+              From My Meals
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('custom')}
+              className={`py-2 text-sm font-medium rounded-lg transition ${
+                mode === 'custom'
+                  ? 'bg-white dark:bg-slate-700 shadow-xs'
+                  : 'text-slate-500'
+              }`}
+            >
+              Custom Entry
+            </button>
+          </div>
+
+          {mode === 'library' ? (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Meal
+                </label>
+                <select
+                  value={selectedMealId}
+                  onChange={(e) => setSelectedMealId(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"
+                >
+                  {meals.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.emoji} {m.name} ({m.calories} kcal)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Slot
+                  </label>
+                  <select
+                    value={slot}
+                    onChange={(e) => setSlot(e.target.value as MealSlot)}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm capitalize"
+                  >
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                    <option value="snack">Snack</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Servings
+                  </label>
+                  <input
+                    type="number"
+                    step="0.25"
+                    min="0.25"
+                    max="10"
+                    value={servings}
+                    onChange={(e) => setServings(Number(e.target.value) || 1)}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={emoji}
+                  onChange={(e) => setEmoji(e.target.value)}
+                  maxLength={4}
+                  className="w-14 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 py-2 text-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Meal name (e.g., Turkey Wrap)"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Slot
+                  </label>
+                  <select
+                    value={slot}
+                    onChange={(e) => setSlot(e.target.value as MealSlot)}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm capitalize"
+                  >
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                    <option value="snack">Snack</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
+                    Calories
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={calories}
+                    onChange={(e) => setCalories(Number(e.target.value))}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-1">
+                    Protein (g)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={protein}
+                    onChange={(e) => setProtein(Number(e.target.value))}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-amber-600 dark:text-amber-400 mb-1">
+                    Carbs (g)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={carbs}
+                    onChange={(e) => setCarbs(Number(e.target.value))}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-rose-600 dark:text-rose-400 mb-1">
+                    Fat (g)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={fat}
+                    onChange={(e) => setFat(Number(e.target.value))}
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={markEaten}
+              onChange={(e) => setMarkEaten(e.target.checked)}
+              className="w-4 h-4 rounded accent-emerald-500"
+            />
+            <span>Mark as eaten immediately (+15 XP)</span>
+          </label>
+
+          <button
+            type="submit"
+            className="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition"
+          >
+            <Plus className="w-4 h-4" />
+            Add Meal
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
