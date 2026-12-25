@@ -219,4 +219,26 @@ describe('Recurrence & Meal Resolution', () => {
     expect(oats?.unit).toBe('g');
     expect(oats?.occurrences).toBe(3);
   });
+
+  it('tracks daily water goals for bonus XP and unlocks Hydration Hero', () => {
+    const state = createInitialState();
+    const today = getTodayKey();
+    state.waterByDate = {
+      [today]: 8,
+      [addDays(today, -1)]: 8,
+      [addDays(today, -2)]: 9,
+      [addDays(today, -3)]: 8,
+      [addDays(today, -4)]: 8,
+    };
+
+    const { newlyUnlocked } = evaluateAchievements(state);
+    expect(newlyUnlocked.some((a) => a.id === 'ach-water-5')).toBe(true);
+
+    const stats = computeGamificationStats({
+      ...state,
+      achievements: evaluateAchievements(state).achievements,
+    });
+    expect(stats.waterGoalDays).toBe(5);
+    expect(stats.totalXp).toBe(5 * 15 + 150); // 5 days * 15 XP + 150 achievement
+  });
 });

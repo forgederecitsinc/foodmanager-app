@@ -324,6 +324,19 @@ export function useAppState() {
     [mutate]
   );
 
+  const setWaterForDate = useCallback(
+    (dateKey: string, glasses: number) => {
+      mutate((prev) => ({
+        ...prev,
+        waterByDate: {
+          ...(prev.waterByDate ?? {}),
+          [dateKey]: Math.max(0, Math.round(glasses)),
+        },
+      }));
+    },
+    [mutate]
+  );
+
   const toggleGroceryItem = useCallback(
     (key: string) => {
       mutate((prev) => {
@@ -416,6 +429,7 @@ export function useAppState() {
     deleteAchievement,
     updateGoals,
     setTheme,
+    setWaterForDate,
     toggleGroceryItem,
     addExtraGroceryItem,
     toggleExtraGroceryItem,

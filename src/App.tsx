@@ -50,6 +50,7 @@ export function App() {
     deleteAchievement,
     updateGoals,
     setTheme,
+    setWaterForDate,
     toggleGroceryItem,
     addExtraGroceryItem,
     toggleExtraGroceryItem,
@@ -160,6 +161,8 @@ export function App() {
             onSelectDate={setSelectedDate}
             resolvedMeals={resolvedMeals}
             goals={state.goals}
+            waterCount={state.waterByDate?.[selectedDate] ?? 0}
+            onChangeWater={(glasses) => setWaterForDate(selectedDate, glasses)}
             stats={stats}
             onToggleMeal={toggleMealEaten}
             onDeleteMeal={handleDeleteResolvedMeal}

@@ -78,6 +78,7 @@ export type AchievementRuleType =
   | 'streak_days'
   | 'calorie_goal_days'
   | 'protein_goal_days'
+  | 'water_goal_days'
   | 'plans_created'
   | 'manual';
 
@@ -100,6 +101,7 @@ export interface DailyGoals {
   protein: number;
   carbs: number;
   fat: number;
+  waterGlasses?: number;
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -119,6 +121,7 @@ export interface AppState {
   entries: DayMealEntry[];
   /** Key: `${date}::${seriesId}::${slot}::${mealId}` -> ISO timestamp */
   eatenOccurrences: Record<string, string>;
+  waterByDate?: Record<string, number>;
   achievements: Achievement[];
   groceryChecked?: Record<string, boolean>;
   extraGroceryItems?: ExtraGroceryItem[];

@@ -163,6 +163,24 @@ export function SettingsView({
               className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3 py-2 text-sm"
             />
           </div>
+          <div className="col-span-2">
+            <label className="block text-xs text-sky-600 mb-1">
+              Water Goal (glasses/day · 250ml each)
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="30"
+              value={goals.waterGlasses ?? 8}
+              onChange={(e) =>
+                setGoals({
+                  ...goals,
+                  waterGlasses: Math.max(1, Number(e.target.value)),
+                })
+              }
+              className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3 py-2 text-sm"
+            />
+          </div>
         </div>
         <button
           type="submit"

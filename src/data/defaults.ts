@@ -177,9 +177,18 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
     isCustom: false,
     rule: { type: 'meals_eaten', target: 50 },
   },
+  {
+    id: 'ach-water-5',
+    title: 'Hydration Hero',
+    description: 'Hit your daily water goal on 5 days',
+    icon: '💧',
+    xpReward: 150,
+    isCustom: false,
+    rule: { type: 'water_goal_days', target: 5 },
+  },
 ];
 
-export const CURRENT_DATA_VERSION = 7;
+export const CURRENT_DATA_VERSION = 8;
 
 const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-oatmeal',
@@ -253,6 +262,7 @@ export function createInitialState(): AppState {
       protein: 150,
       carbs: 200,
       fat: 65,
+      waterGlasses: 8,
     },
     meals: DEFAULT_MEALS,
     series: [],

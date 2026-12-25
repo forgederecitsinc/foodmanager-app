@@ -275,6 +275,7 @@ export function AchievementsView({
                   <option value="meals_eaten">Total Meals Eaten</option>
                   <option value="protein_goal_days">Protein Goal Days</option>
                   <option value="calorie_goal_days">Calorie Goal Days</option>
+                  <option value="water_goal_days">Water Goal Days</option>
                   <option value="manual">Manual Check-off</option>
                 </select>
               </div>

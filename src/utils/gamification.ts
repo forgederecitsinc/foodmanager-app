@@ -8,6 +8,7 @@ import {
 
 export const XP_PER_MEAL = 15;
 export const XP_FULL_DAY_BONUS = 25;
+export const XP_WATER_GOAL_BONUS = 15;
 
 export interface LevelInfo {
   level: number;
@@ -57,6 +58,7 @@ export interface GamificationStats {
   longestStreak: number;
   calorieGoalDays: number;
   proteinGoalDays: number;
+  waterGoalDays: number;
   fullDaysCompleted: number;
   plansCreated: number;
   totalXp: number;
@@ -112,6 +114,11 @@ export function computeGamificationStats(state: AppState): GamificationStats {
     if (run > longestStreak) longestStreak = run;
   }
 
+  const waterTarget = state.goals.waterGlasses ?? 8;
+  const waterGoalDays = Object.values(state.waterByDate ?? {}).filter(
+    (count) => count >= waterTarget
+  ).length;
+
   const achievementXp = state.achievements
     .filter((a) => Boolean(a.unlockedAt))
     .reduce((sum, a) => sum + a.xpReward, 0);
@@ -119,6 +126,7 @@ export function computeGamificationStats(state: AppState): GamificationStats {
   const totalXp =
     totalMealsEaten * XP_PER_MEAL +
     fullDaysCompleted * XP_FULL_DAY_BONUS +
+    waterGoalDays * XP_WATER_GOAL_BONUS +
     achievementXp;
 
   return {
@@ -127,6 +135,7 @@ export function computeGamificationStats(state: AppState): GamificationStats {
     longestStreak,
     calorieGoalDays,
     proteinGoalDays,
+    waterGoalDays,
     fullDaysCompleted,
     plansCreated: state.series.length,
     totalXp,
@@ -155,6 +164,9 @@ export function getAchievementProgress(
       break;
     case 'protein_goal_days':
       current = stats.proteinGoalDays;
+      break;
+    case 'water_goal_days':
+      current = stats.waterGoalDays;
       break;
     case 'plans_created':
       current = stats.plansCreated;
