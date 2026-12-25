@@ -39,48 +39,50 @@ export function MealsView({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between px-1">
-        <h2 className="font-bold text-base">My Meals ({meals.length})</h2>
+        <h2 className="font-semibold text-sm tracking-tight">
+          My Meals <span className="text-zinc-400 font-normal">({meals.length})</span>
+        </h2>
         <button
           onClick={openNewMeal}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-xs transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium hover:opacity-90 transition"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5" />
           New Meal
         </button>
       </div>
 
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         {meals.map((m) => (
           <div
             key={m.id}
-            className="flex items-center justify-between p-3.5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs"
+            className="flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-2xl">{m.emoji}</span>
+              <span className="text-xl">{m.emoji}</span>
               <div className="min-w-0">
-                <div className="font-semibold text-sm truncate">{m.name}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                <div className="font-medium text-sm truncate">{m.name}</div>
+                <div className="text-xs text-zinc-400 tabular-nums">
+                  <span className="font-medium text-zinc-700 dark:text-zinc-300">
                     {m.calories} kcal
                   </span>{' '}
-                  • P {m.protein}g • C {m.carbs}g • F {m.fat}g
+                  · P {m.protein}g · C {m.carbs}g · F {m.fat}g
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 onClick={() => {
                   setAutoCalcKcal(true);
                   setShowWorldSearch(false);
                   setEditingMeal(m);
                 }}
-                className="p-2 rounded-xl text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-2 rounded-lg text-zinc-400 hover:text-emerald-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
                 <Edit2 className="w-4 h-4" />
               </button>
               <button
                 onClick={() => onDeleteMeal(m.id)}
-                className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                className="p-2 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

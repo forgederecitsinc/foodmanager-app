@@ -190,9 +190,11 @@ export function SettingsView({
       {/* Daily Nutrition Targets */}
       <form
         onSubmit={handleSaveGoals}
-        className="rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3"
+        className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3"
       >
-        <h2 className="font-bold text-base">Daily Nutrition Targets</h2>
+        <h2 className="font-semibold text-sm tracking-tight">
+          Daily Nutrition Targets
+        </h2>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs text-slate-500 mb-1">
@@ -264,8 +266,8 @@ export function SettingsView({
       </form>
 
       {/* Appearance */}
-      <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-2.5">
-        <h2 className="font-bold text-base">Appearance</h2>
+      <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
+        <h2 className="font-semibold text-sm tracking-tight">Appearance</h2>
         <div className="grid grid-cols-3 gap-2">
           {(['light', 'dark', 'system'] as const).map((t) => (
             <button
@@ -284,11 +286,13 @@ export function SettingsView({
       </div>
 
       {/* GitHub Gist Sync */}
-      <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+      <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Cloud className="w-5 h-5 text-emerald-500" />
-            <h2 className="font-bold text-base">GitHub Gist Sync</h2>
+            <Cloud className="w-4 h-4 text-emerald-500" />
+            <h2 className="font-semibold text-sm tracking-tight">
+              GitHub Gist Sync
+            </h2>
           </div>
           <span className="text-[11px] font-medium text-slate-400 capitalize">
             {syncStatus}
@@ -368,8 +372,8 @@ export function SettingsView({
       </div>
 
       {/* Backup & Reset */}
-      <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-2.5">
-        <h2 className="font-bold text-base">Local Backup</h2>
+      <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
+        <h2 className="font-semibold text-sm tracking-tight">Local Backup</h2>
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"

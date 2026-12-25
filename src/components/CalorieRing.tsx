@@ -16,8 +16,8 @@ export function CalorieRing({
   plannedCalories,
   goals,
 }: CalorieRingProps) {
-  const radius = 58;
-  const stroke = 10;
+  const radius = 52;
+  const stroke = 7;
   const normRadius = radius - stroke / 2;
   const circumference = normRadius * 2 * Math.PI;
   const ratio = goals.calories > 0 ? eaten.calories / goals.calories : 0;
@@ -32,28 +32,25 @@ export function CalorieRing({
       value: eaten.protein,
       target: goals.protein,
       barColor: 'bg-emerald-500',
-      textColor: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       label: 'Carbs',
       value: eaten.carbs,
       target: goals.carbs,
       barColor: 'bg-amber-500',
-      textColor: 'text-amber-600 dark:text-amber-400',
     },
     {
       label: 'Fat',
       value: eaten.fat,
       target: goals.fat,
       barColor: 'bg-rose-500',
-      textColor: 'text-rose-600 dark:text-rose-400',
     },
   ];
 
   return (
-    <div className="rounded-3xl bg-white dark:bg-slate-900 p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+    <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-5 border border-zinc-200/80 dark:border-zinc-800/80">
       <div className="flex items-center gap-6">
-        <div className="relative flex-shrink-0 w-[124px] h-[124px] flex items-center justify-center">
+        <div className="relative flex-shrink-0 w-[112px] h-[112px] flex items-center justify-center">
           <svg
             height={radius * 2}
             width={radius * 2}
@@ -61,7 +58,7 @@ export function CalorieRing({
           >
             <circle
               stroke="currentColor"
-              className="text-slate-100 dark:text-slate-800"
+              className="text-zinc-100 dark:text-zinc-800"
               fill="transparent"
               strokeWidth={stroke}
               r={normRadius}
@@ -86,33 +83,35 @@ export function CalorieRing({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-2xl font-bold tracking-tight">
+            <span className="text-2xl font-semibold tracking-tight tabular-nums">
               {Math.abs(remaining)}
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {isOver ? 'kcal over' : 'kcal left'}
+            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              {isOver ? 'over' : 'left'}
             </span>
           </div>
         </div>
 
         <div className="flex-1 min-w-0 space-y-3">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="text-slate-500 dark:text-slate-400">Eaten</span>
-            <span className="font-semibold">
+          <div className="flex items-baseline justify-between text-xs">
+            <span className="text-zinc-400 uppercase tracking-wider font-medium text-[10px]">
+              Intake
+            </span>
+            <span className="font-semibold tabular-nums text-sm">
               {eaten.calories}{' '}
-              <span className="text-slate-400 font-normal">
+              <span className="text-zinc-400 font-normal text-xs">
                 / {goals.calories} kcal
               </span>
             </span>
           </div>
           {plannedCalories > 0 && (
-            <div className="flex items-baseline justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Planned for day</span>
-              <span>{plannedCalories} kcal</span>
+            <div className="flex items-baseline justify-between text-[11px] text-zinc-400 -mt-1.5">
+              <span>Scheduled</span>
+              <span className="tabular-nums">{plannedCalories} kcal</span>
             </div>
           )}
 
-          <div className="space-y-2 pt-1">
+          <div className="grid grid-cols-3 gap-3 pt-1">
             {macros.map((m) => {
               const pct = Math.min(
                 100,
@@ -120,15 +119,14 @@ export function CalorieRing({
               );
               return (
                 <div key={m.label}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className={`font-medium ${m.textColor}`}>
-                      {m.label}
-                    </span>
-                    <span className="text-slate-600 dark:text-slate-300">
-                      {m.value}g / {m.target}g
-                    </span>
+                  <div className="text-[10px] font-medium text-zinc-400 mb-0.5">
+                    {m.label}
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="text-xs font-semibold tabular-nums mb-1.5">
+                    {m.value}
+                    <span className="text-zinc-400 font-normal">/{m.target}g</span>
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${m.barColor}`}
                       style={{ width: `${pct}%` }}

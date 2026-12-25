@@ -83,18 +83,18 @@ export function App() {
     ];
 
   return (
-    <div className="min-h-screen pb-24 sm:pb-8">
+    <div className="min-h-screen pb-24 sm:pb-12">
       {/* Top App Bar */}
-      <header className="sticky top-0 z-30 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-[#FAFAFA]/80 dark:bg-[#09090B]/80 backdrop-blur-xl border-b border-zinc-200/70 dark:border-zinc-800/70">
+        <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xl">🥗</span>
-            <span className="font-extrabold tracking-tight text-base">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="font-semibold tracking-tight text-sm">
               MealQuest
             </span>
           </div>
 
-          <nav className="hidden sm:flex items-center gap-1">
+          <nav className="hidden sm:flex items-center gap-0.5 p-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
             {navItems.map((n) => {
               const Icon = n.icon;
               const active = tab === n.id;
@@ -102,10 +102,10 @@ export function App() {
                 <button
                   key={n.id}
                   onClick={() => setTab(n.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition ${
                     active
-                      ? 'bg-emerald-500 text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'
+                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -145,7 +145,7 @@ export function App() {
       )}
 
       {/* Main Content */}
-      <main className="max-w-2xl mx-auto px-4 pt-4">
+      <main className="max-w-xl mx-auto px-4 pt-5">
         {tab === 'today' && (
           <TodayView
             selectedDate={selectedDate}
@@ -209,8 +209,8 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-5 h-16">
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/80 px-2 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-5 h-15">
           {navItems.map((n) => {
             const Icon = n.icon;
             const active = tab === n.id;
@@ -218,13 +218,13 @@ export function App() {
               <button
                 key={n.id}
                 onClick={() => setTab(n.id)}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition ${
                   active
                     ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-slate-400 dark:text-slate-500'
+                    : 'text-zinc-400 dark:text-zinc-500'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4.5 h-4.5" />
                 <span>{n.label}</span>
               </button>
             );
