@@ -53,7 +53,6 @@ export function getResolvedMealsForDate(
   dateKey: string
 ): ResolvedDayMeal[] {
   const mealMap = new Map(state.meals.map((m) => [m.id, m]));
-  const templateMap = new Map(state.templates.map((t) => [t.id, t]));
   const resolved: ResolvedDayMeal[] = [];
 
   for (const s of state.series) {
@@ -79,31 +78,6 @@ export function getResolvedMealsForDate(
         servings: s.servings,
         eaten: Boolean(eatenAt),
         eatenAt,
-      });
-    } else if (s.kind === 'template' && s.templateId) {
-      const tpl = templateMap.get(s.templateId);
-      if (!tpl) continue;
-      tpl.items.forEach((item, idx) => {
-        const meal = mealMap.get(item.mealId);
-        if (!meal) return;
-        const servings = item.servings * s.servings;
-        const key = makeOccurrenceKey(dateKey, s.id, item.slot, meal.id, idx);
-        const eatenAt = state.eatenOccurrences[key];
-        const nutr = scaleNutrition(meal, servings);
-        resolved.push({
-          key,
-          source: 'series',
-          seriesId: s.id,
-          mealId: meal.id,
-          date: dateKey,
-          name: meal.name,
-          emoji: meal.emoji,
-          ...nutr,
-          slot: item.slot,
-          servings,
-          eaten: Boolean(eatenAt),
-          eatenAt,
-        });
       });
     }
   }

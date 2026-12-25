@@ -43,8 +43,6 @@ export function App() {
     truncateSeriesAtDate,
     upsertMeal,
     deleteMeal,
-    upsertTemplate,
-    deleteTemplate,
     addCustomAchievement,
     toggleManualAchievement,
     deleteAchievement,
@@ -178,11 +176,8 @@ export function App() {
         {tab === 'meals' && (
           <MealsView
             meals={state.meals}
-            templates={state.templates}
             onSaveMeal={upsertMeal}
             onDeleteMeal={deleteMeal}
-            onSaveTemplate={upsertTemplate}
-            onDeleteTemplate={deleteTemplate}
           />
         )}
 
@@ -252,7 +247,6 @@ export function App() {
         <ScheduleModal
           initialDate={selectedDate}
           meals={state.meals}
-          templates={state.templates}
           onClose={() => setShowScheduleModal(false)}
           onSave={addSeries}
         />

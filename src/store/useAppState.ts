@@ -5,7 +5,6 @@ import type {
   AppState,
   DailyGoals,
   DayMealEntry,
-  DayTemplate,
   GistSyncConfig,
   Meal,
   MealPlanSeries,
@@ -316,36 +315,6 @@ export function useAppState() {
         ...prev,
         meals: prev.meals.filter((m) => m.id !== mealId),
         series: prev.series.filter((s) => s.mealId !== mealId),
-        templates: prev.templates.map((t) => ({
-          ...t,
-          items: t.items.filter((i) => i.mealId !== mealId),
-        })),
-      }));
-    },
-    [mutate]
-  );
-
-  const upsertTemplate = useCallback(
-    (template: DayTemplate) => {
-      mutate((prev) => {
-        const exists = prev.templates.some((t) => t.id === template.id);
-        return {
-          ...prev,
-          templates: exists
-            ? prev.templates.map((t) => (t.id === template.id ? template : t))
-            : [...prev.templates, template],
-        };
-      });
-    },
-    [mutate]
-  );
-
-  const deleteTemplate = useCallback(
-    (templateId: string) => {
-      mutate((prev) => ({
-        ...prev,
-        templates: prev.templates.filter((t) => t.id !== templateId),
-        series: prev.series.filter((s) => s.templateId !== templateId),
       }));
     },
     [mutate]
@@ -434,8 +403,6 @@ export function useAppState() {
     splitSeriesFromDate,
     upsertMeal,
     deleteMeal,
-    upsertTemplate,
-    deleteTemplate,
     addCustomAchievement,
     toggleManualAchievement,
     deleteAchievement,

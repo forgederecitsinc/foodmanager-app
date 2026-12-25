@@ -72,15 +72,9 @@ export function CalendarView({
   const selectedTotals = getDayTotals(selectedMeals);
 
   const describeSeries = (s: MealPlanSeries) => {
-    const name =
-      s.kind === 'template'
-        ? state.templates.find((t) => t.id === s.templateId)?.name ??
-          'Template'
-        : state.meals.find((m) => m.id === s.mealId)?.name ?? 'Meal';
-    const emoji =
-      s.kind === 'template'
-        ? state.templates.find((t) => t.id === s.templateId)?.emoji ?? '⚡'
-        : state.meals.find((m) => m.id === s.mealId)?.emoji ?? '🍽️';
+    const meal = state.meals.find((m) => m.id === s.mealId);
+    const name = meal?.name ?? 'Meal';
+    const emoji = meal?.emoji ?? '🍽️';
     const pattern =
       s.recurrence.type === 'once'
         ? `On ${s.startDate}`

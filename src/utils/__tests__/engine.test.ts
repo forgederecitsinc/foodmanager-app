@@ -86,7 +86,7 @@ describe('Recurrence & Meal Resolution', () => {
     });
 
     const meals = getResolvedMealsForDate(state, today);
-    expect(meals.length).toBe(5);
+    expect(meals.length).toBe(1);
 
     // Mark first meal eaten
     const first = meals[0];
@@ -195,8 +195,6 @@ describe('Recurrence & Meal Resolution', () => {
       true
     );
     expect(migrated.meals.some((m) => m.id === 'custom-1')).toBe(true);
-    expect(
-      migrated.series.some((s) => s.templateId === 'tpl-pantry-quinoa-lamb')
-    ).toBe(true);
+    expect(migrated.series.length).toBe(0);
   });
 });

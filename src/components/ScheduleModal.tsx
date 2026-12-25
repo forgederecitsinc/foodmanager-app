@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { X, Repeat, Calendar as CalIcon } from 'lucide-react';
 import type {
-  DayTemplate,
   Meal,
   MealPlanSeries,
   MealSlot,
@@ -12,7 +11,6 @@ import { addDays } from '../utils/date';
 interface ScheduleModalProps {
   initialDate: string;
   meals: Meal[];
-  templates: DayTemplate[];
   onClose: () => void;
   onSave: (series: Omit<MealPlanSeries, 'id' | 'excludedDates'>) => void;
 }
@@ -22,15 +20,10 @@ const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 export function ScheduleModal({
   initialDate,
   meals,
-  templates,
   onClose,
   onSave,
 }: ScheduleModalProps) {
-  const [kind, setKind] = useState<'meal' | 'template'>(
-    templates.length > 0 ? 'template' : 'meal'
-  );
   const [mealId, setMealId] = useState(meals[0]?.id ?? '');
-  const [templateId, setTemplateId] = useState(templates[0]?.id ?? '');
   const [slot, setSlot] = useState<MealSlot>(
     meals[0]?.defaultSlot ?? 'lunch'
   );
@@ -48,8 +41,7 @@ export function ScheduleModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (kind === 'meal' && !mealId) return;
-    if (kind === 'template' && !templateId) return;
+    if (!mealId) return;
 
     const effectiveUntil =
       recurrenceType === 'once'
@@ -59,10 +51,9 @@ export function ScheduleModal({
           : untilDate;
 
     onSave({
-      kind,
-      mealId: kind === 'meal' ? mealId : undefined,
-      templateId: kind === 'template' ? templateId : undefined,
-      slot: kind === 'meal' ? slot : undefined,
+      kind: 'meal',
+      mealId,
+      slot,
       servings,
       startDate,
       recurrence: {
@@ -91,104 +82,58 @@ export function ScheduleModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-            <button
-              type="button"
-              onClick={() => setKind('template')}
-              disabled={templates.length === 0}
-              className={`py-2 text-sm font-medium rounded-lg transition ${
-                kind === 'template'
-                  ? 'bg-white dark:bg-slate-700 shadow-xs'
-                  : 'text-slate-500'
-              } disabled:opacity-40`}
-            >
-              Full Day Template
-            </button>
-            <button
-              type="button"
-              onClick={() => setKind('meal')}
-              disabled={meals.length === 0}
-              className={`py-2 text-sm font-medium rounded-lg transition ${
-                kind === 'meal'
-                  ? 'bg-white dark:bg-slate-700 shadow-xs'
-                  : 'text-slate-500'
-              } disabled:opacity-40`}
-            >
-              Single Meal
-            </button>
-          </div>
-
-          {kind === 'template' ? (
+          <div className="space-y-3">
             <div>
               <label className="block text-xs font-medium text-slate-500 mb-1">
-                Day Template
+                Meal
               </label>
               <select
-                value={templateId}
-                onChange={(e) => setTemplateId(e.target.value)}
+                value={mealId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setMealId(nextId);
+                  const m = meals.find((x) => x.id === nextId);
+                  if (m) setSlot(m.defaultSlot);
+                }}
                 className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"
               >
-                {templates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.emoji} {t.name} ({t.items.length} meals)
+                {meals.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.emoji} {m.name} ({m.calories} kcal)
                   </option>
                 ))}
               </select>
             </div>
-          ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
-                  Meal
+                  Slot
                 </label>
                 <select
-                  value={mealId}
-                  onChange={(e) => {
-                    const nextId = e.target.value;
-                    setMealId(nextId);
-                    const m = meals.find((x) => x.id === nextId);
-                    if (m) setSlot(m.defaultSlot);
-                  }}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"
+                  value={slot}
+                  onChange={(e) => setSlot(e.target.value as MealSlot)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm capitalize"
                 >
-                  {meals.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.emoji} {m.name} ({m.calories} kcal)
-                    </option>
-                  ))}
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Slot
-                  </label>
-                  <select
-                    value={slot}
-                    onChange={(e) => setSlot(e.target.value as MealSlot)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm capitalize"
-                  >
-                    <option value="breakfast">Breakfast</option>
-                    <option value="lunch">Lunch</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Servings
-                  </label>
-                  <input
-                    type="number"
-                    step="0.25"
-                    min="0.25"
-                    max="10"
-                    value={servings}
-                    onChange={(e) => setServings(Number(e.target.value) || 1)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Servings
+                </label>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="0.25"
+                  max="10"
+                  value={servings}
+                  onChange={(e) => setServings(Number(e.target.value) || 1)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+                />
               </div>
             </div>
-          )}
+          </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">

@@ -1,5 +1,4 @@
-import type { Achievement, AppState, DayTemplate, Meal } from '../types';
-import { addDays, getTodayKey } from '../utils/date';
+import type { Achievement, AppState, Meal } from '../types';
 
 export const DEFAULT_MEALS: Meal[] = [
   {
@@ -114,42 +113,6 @@ export const DEFAULT_MEALS: Meal[] = [
   },
 ];
 
-export const DEFAULT_TEMPLATES: DayTemplate[] = [
-  {
-    id: 'tpl-pantry-quinoa-lamb',
-    name: 'High-Protein Quinoa & Lamb Day',
-    emoji: '⚡',
-    items: [
-      { mealId: 'meal-omelette-rava', slot: 'breakfast', servings: 1 },
-      { mealId: 'meal-lemon-chicken-quinoa', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-berry-milkshake', slot: 'breakfast', servings: 1 },
-    ],
-  },
-  {
-    id: 'tpl-barley-wings',
-    name: 'Barley, Wings & Berry Oats Day',
-    emoji: '🔥',
-    items: [
-      { mealId: 'meal-berry-oats', slot: 'breakfast', servings: 1 },
-      { mealId: 'meal-tallow-chicken-barley', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-wings-quinoa', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-orange-choc-almonds', slot: 'breakfast', servings: 1 },
-    ],
-  },
-  {
-    id: 'tpl-rice-rava',
-    name: 'Brown Rice & Rava Comfort Day',
-    emoji: '🌾',
-    items: [
-      { mealId: 'meal-rava-berry-porridge', slot: 'breakfast', servings: 1 },
-      { mealId: 'meal-chicken-brown-rice', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-orange-choc-almonds', slot: 'breakfast', servings: 1 },
-    ],
-  },
-];
-
 export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ach-first-bite',
@@ -216,7 +179,7 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-export const CURRENT_DATA_VERSION = 6;
+export const CURRENT_DATA_VERSION = 7;
 
 const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-oatmeal',
@@ -235,12 +198,6 @@ const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-almonds-milk',
 ]);
 
-const LEGACY_DEFAULT_TEMPLATE_IDS = new Set([
-  'tpl-balanced',
-  'tpl-pantry-balanced',
-  'tpl-wings-skillet',
-]);
-
 export function migrateState(state: AppState): AppState {
   if ((state.version ?? 1) >= CURRENT_DATA_VERSION) {
     return state;
@@ -254,17 +211,6 @@ export function migrateState(state: AppState): AppState {
     .filter((m) => !LEGACY_DEFAULT_MEAL_IDS.has(m.id) && !defaultMealIds.has(m.id))
     .map((m) => ({ ...m, defaultSlot: normalizeSlot(m.defaultSlot) }));
 
-  const defaultTemplateIds = new Set(DEFAULT_TEMPLATES.map((t) => t.id));
-  const customTemplates = (state.templates ?? [])
-    .filter(
-      (t) =>
-        !LEGACY_DEFAULT_TEMPLATE_IDS.has(t.id) && !defaultTemplateIds.has(t.id)
-    )
-    .map((t) => ({
-      ...t,
-      items: t.items.map((it) => ({ ...it, slot: normalizeSlot(it.slot) })),
-    }));
-
   const existingAchMap = new Map(
     (state.achievements ?? []).map((a) => [a.id, a])
   );
@@ -277,42 +223,19 @@ export function migrateState(state: AppState): AppState {
     (a) => !defaultAchIds.has(a.id)
   );
 
-  const today = getTodayKey();
-  const hasStarterSeries = (state.series ?? []).some(
-    (s) => s.id === 'series-starter'
-  );
-  const migratedSeries = hasStarterSeries
-    ? (state.series ?? []).map((s) =>
-        s.id === 'series-starter'
-          ? { ...s, templateId: 'tpl-pantry-quinoa-lamb' }
-          : s
-      )
-    : [
-        ...(state.series ?? []),
-        {
-          id: 'series-starter',
-          kind: 'template' as const,
-          templateId: 'tpl-pantry-quinoa-lamb',
-          servings: 1,
-          startDate: today,
-          recurrence: {
-            type: 'daily' as const,
-            untilDate: addDays(today, 6),
-          },
-          excludedDates: [],
-        },
-      ];
+  const migratedSeries = (state.series ?? [])
+    .filter((s) => s.kind === 'meal' && Boolean(s.mealId))
+    .map((s) => ({
+      ...s,
+      slot: s.slot ? normalizeSlot(s.slot) : undefined,
+    }));
 
   return {
     ...state,
     version: CURRENT_DATA_VERSION,
     updatedAt: new Date().toISOString(),
     meals: [...DEFAULT_MEALS, ...customMeals],
-    templates: [...DEFAULT_TEMPLATES, ...customTemplates],
-    series: migratedSeries.map((s) => ({
-      ...s,
-      slot: s.slot ? normalizeSlot(s.slot) : undefined,
-    })),
+    series: migratedSeries,
     entries: (state.entries ?? []).map((e) => ({
       ...e,
       slot: normalizeSlot(e.slot),
@@ -322,7 +245,6 @@ export function migrateState(state: AppState): AppState {
 }
 
 export function createInitialState(): AppState {
-  const today = getTodayKey();
   return {
     version: CURRENT_DATA_VERSION,
     updatedAt: new Date().toISOString(),
@@ -333,21 +255,7 @@ export function createInitialState(): AppState {
       fat: 65,
     },
     meals: DEFAULT_MEALS,
-    templates: DEFAULT_TEMPLATES,
-    series: [
-      {
-        id: 'series-starter',
-        kind: 'template',
-        templateId: 'tpl-pantry-quinoa-lamb',
-        servings: 1,
-        startDate: today,
-        recurrence: {
-          type: 'daily',
-          untilDate: addDays(today, 6),
-        },
-        excludedDates: [],
-      },
-    ],
+    series: [],
     entries: [],
     eatenOccurrences: {},
     achievements: DEFAULT_ACHIEVEMENTS,

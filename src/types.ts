@@ -12,19 +12,6 @@ export interface Meal {
   notes?: string;
 }
 
-export interface TemplateItem {
-  mealId: string;
-  slot: MealSlot;
-  servings: number;
-}
-
-export interface DayTemplate {
-  id: string;
-  name: string;
-  emoji: string;
-  items: TemplateItem[];
-}
-
 export type RecurrenceType = 'once' | 'daily' | 'weekly' | 'weekdays';
 
 export interface RecurrenceRule {
@@ -37,9 +24,8 @@ export interface RecurrenceRule {
 
 export interface MealPlanSeries {
   id: string;
-  kind: 'meal' | 'template';
-  mealId?: string;
-  templateId?: string;
+  kind: 'meal';
+  mealId: string;
   slot?: MealSlot;
   servings: number;
   /** Inclusive YYYY-MM-DD start date */
@@ -123,7 +109,6 @@ export interface AppState {
   updatedAt: string;
   goals: DailyGoals;
   meals: Meal[];
-  templates: DayTemplate[];
   series: MealPlanSeries[];
   entries: DayMealEntry[];
   /** Key: `${date}::${seriesId}::${slot}::${mealId}` -> ISO timestamp */
