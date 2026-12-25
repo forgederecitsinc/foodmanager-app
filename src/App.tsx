@@ -26,12 +26,6 @@ type Tab = 'today' | 'calendar' | 'meals' | 'achievements' | 'settings';
 export function App() {
   const {
     state,
-    syncConfig,
-    setSyncConfig,
-    syncStatus,
-    syncError,
-    setSyncStatus,
-    setSyncError,
     unlockedQueue,
     dismissUnlockedToast,
     toggleMealEaten,
@@ -194,12 +188,6 @@ export function App() {
         {tab === 'settings' && (
           <SettingsView
             state={state}
-            syncConfig={syncConfig}
-            syncStatus={syncStatus}
-            syncError={syncError}
-            onUpdateSyncConfig={setSyncConfig}
-            onSetSyncStatus={setSyncStatus}
-            onSetSyncError={setSyncError}
             onUpdateGoals={updateGoals}
             onSetTheme={setTheme}
             onReplaceState={replaceState}

@@ -5,7 +5,6 @@ import type {
   AppState,
   DailyGoals,
   DayMealEntry,
-  GistSyncConfig,
   Meal,
   MealPlanSeries,
   ResolvedDayMeal,
@@ -13,10 +12,8 @@ import type {
 } from '../types';
 import { addDays } from '../utils/date';
 import { evaluateAchievements } from '../utils/gamification';
-import { pushToGist } from '../utils/gistSync';
 
 const STATE_KEY = 'mealquest_state_v1';
-const SYNC_KEY = 'mealquest_gist_config_v1';
 
 function loadState(): AppState {
   try {
@@ -30,16 +27,6 @@ function loadState(): AppState {
   }
 }
 
-function loadSyncConfig(): GistSyncConfig {
-  try {
-    const raw = localStorage.getItem(SYNC_KEY);
-    if (!raw) return { token: '', gistId: '' };
-    return JSON.parse(raw) as GistSyncConfig;
-  } catch {
-    return { token: '', gistId: '' };
-  }
-}
-
 export function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random()
     .toString(36)
@@ -48,14 +35,7 @@ export function uid(prefix: string): string {
 
 export function useAppState() {
   const [state, setState] = useState<AppState>(() => loadState());
-  const [syncConfig, setSyncConfig] = useState<GistSyncConfig>(() =>
-    loadSyncConfig()
-  );
   const [unlockedQueue, setUnlockedQueue] = useState<Achievement[]>([]);
-  const [syncStatus, setSyncStatus] = useState<
-    'idle' | 'syncing' | 'synced' | 'error'
-  >('idle');
-  const [syncError, setSyncError] = useState<string | null>(null);
 
   // Persist local state
   useEffect(() => {
@@ -65,15 +45,6 @@ export function useAppState() {
       // ignore storage quota errors
     }
   }, [state]);
-
-  // Persist sync config
-  useEffect(() => {
-    try {
-      localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
-    } catch {
-      // ignore
-    }
-  }, [syncConfig]);
 
   // Apply theme
   useEffect(() => {
@@ -85,27 +56,6 @@ export function useAppState() {
       state.theme === 'dark' || (state.theme === 'system' && prefersDark);
     root.classList.toggle('dark', isDark);
   }, [state.theme]);
-
-  // Auto-push to Gist (debounced) when configured
-  useEffect(() => {
-    if (!syncConfig.token || !syncConfig.gistId) return;
-    const timer = window.setTimeout(async () => {
-      try {
-        setSyncStatus('syncing');
-        setSyncError(null);
-        await pushToGist(syncConfig.token, syncConfig.gistId, state);
-        setSyncStatus('synced');
-        setSyncConfig((prev) => ({
-          ...prev,
-          lastSyncedAt: new Date().toISOString(),
-        }));
-      } catch (err) {
-        setSyncStatus('error');
-        setSyncError(err instanceof Error ? err.message : 'Sync failed');
-      }
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [state, syncConfig.token, syncConfig.gistId]);
 
   const mutate = useCallback((updater: (prev: AppState) => AppState) => {
     setState((prev) => {
@@ -384,12 +334,6 @@ export function useAppState() {
 
   return {
     state,
-    syncConfig,
-    setSyncConfig,
-    syncStatus,
-    syncError,
-    setSyncStatus,
-    setSyncError,
     unlockedQueue,
     dismissUnlockedToast,
     toggleMealEaten,

@@ -116,9 +116,3 @@ export interface AppState {
   achievements: Achievement[];
   theme: ThemeMode;
 }
-
-export interface GistSyncConfig {
-  token: string;
-  gistId: string;
-  lastSyncedAt?: string;
-}
