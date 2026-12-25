@@ -7,6 +7,10 @@ import {
   getLevelInfo,
 } from '../gamification';
 import {
+  calculateCaloriesFromMacros,
+  scaleNutritionByGrams,
+} from '../foodSearch';
+import {
   getDayTotals,
   getResolvedMealsForDate,
   makeOccurrenceKey,
@@ -126,5 +130,19 @@ describe('Recurrence & Meal Resolution', () => {
     const stats = computeGamificationStats(state);
     expect(stats.currentStreak).toBe(2);
     expect(stats.longestStreak).toBe(2);
+  });
+
+  it('auto-calculates calories from macros and scales per 100g', () => {
+    expect(calculateCaloriesFromMacros(30, 40, 10)).toBe(370);
+    const scaled = scaleNutritionByGrams(
+      { calories: 165, protein: 31, carbs: 0, fat: 3.6 },
+      150
+    );
+    expect(scaled).toEqual({
+      calories: 248,
+      protein: 47,
+      carbs: 0,
+      fat: 5,
+    });
   });
 });
