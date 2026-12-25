@@ -31,6 +31,7 @@ interface TodayViewProps {
   stats: GamificationStats;
   onToggleMeal: (item: ResolvedDayMeal) => void;
   onDeleteMeal: (item: ResolvedDayMeal) => void;
+  onInspectMeal: (item: ResolvedDayMeal) => void;
   onOpenQuickAdd: (slot: MealSlot) => void;
   onOpenSchedule: () => void;
 }
@@ -50,6 +51,7 @@ export function TodayView({
   stats,
   onToggleMeal,
   onDeleteMeal,
+  onInspectMeal,
   onOpenQuickAdd,
   onOpenSchedule,
 }: TodayViewProps) {
@@ -234,6 +236,7 @@ export function TodayView({
                       item={item}
                       onToggle={onToggleMeal}
                       onDelete={onDeleteMeal}
+                      onInspect={onInspectMeal}
                     />
                   ))}
                 </div>

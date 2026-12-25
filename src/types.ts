@@ -10,6 +10,7 @@ export interface Meal {
   fat: number;
   defaultSlot: MealSlot;
   notes?: string;
+  instructions?: string[];
 }
 
 export type RecurrenceType = 'once' | 'daily' | 'weekly' | 'weekdays';

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CURRENT_DATA_VERSION,
+  DEFAULT_MEALS,
   createInitialState,
   migrateState,
 } from '../../data/defaults';
@@ -261,5 +262,10 @@ describe('Recurrence & Meal Resolution', () => {
     const state = createInitialState();
     const monMeals = getResolvedMealsForDate(state, '2026-12-28');
     expect(monMeals.length).toBe(2); // 1 breakfast + 1 lunch
+
+    for (const meal of DEFAULT_MEALS) {
+      expect(Boolean(meal.notes?.length)).toBe(true);
+      expect(Boolean(meal.instructions?.length)).toBe(true);
+    }
   });
 });

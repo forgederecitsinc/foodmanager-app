@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { Plus, Trash2, Edit2, X, Globe } from 'lucide-react';
+import {
+  MealDetailModal,
+  type MealDetailData,
+} from '../components/MealDetailModal';
 import { WorldFoodSearch } from '../components/WorldFoodSearch';
 import type { Meal, MealSlot } from '../types';
 import { uid } from '../store/useAppState';
@@ -17,6 +21,7 @@ export function MealsView({
   onDeleteMeal,
 }: MealsViewProps) {
   const [editingMeal, setEditingMeal] = useState<Meal | null>(null);
+  const [inspectingMeal, setInspectingMeal] = useState<Meal | null>(null);
   const [autoCalcKcal, setAutoCalcKcal] = useState(true);
   const [showWorldSearch, setShowWorldSearch] = useState(false);
 
@@ -55,9 +60,13 @@ export function MealsView({
         {meals.map((m) => (
           <div
             key={m.id}
-            className="flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80"
+            className="flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 transition"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setInspectingMeal(m)}
+              className="flex items-center gap-3 min-w-0 flex-1 text-left"
+            >
               <span className="text-xl">{m.emoji}</span>
               <div className="min-w-0">
                 <div className="font-medium text-sm truncate">{m.name}</div>
@@ -68,7 +77,7 @@ export function MealsView({
                   · P {m.protein}g · C {m.carbs}g · F {m.fat}g
                 </div>
               </div>
-            </div>
+            </button>
             <div className="flex items-center gap-0.5">
               <button
                 onClick={() => {
@@ -310,7 +319,7 @@ export function MealsView({
             </label>
             <div>
               <label className="block text-xs text-zinc-500 mb-1">
-                Ingredients (used for Auto Grocery List)
+                Ingredients (used for Recipe &amp; Grocery List)
               </label>
               <input
                 type="text"
@@ -318,6 +327,26 @@ export function MealsView({
                 value={editingMeal.notes ?? ''}
                 onChange={(e) =>
                   setEditingMeal({ ...editingMeal, notes: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-500 mb-1">
+                Instructions (one step per line)
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Step 1: Season chicken...&#10;Step 2: Sear 5 minutes per side..."
+                value={(editingMeal.instructions ?? []).join('\n')}
+                onChange={(e) =>
+                  setEditingMeal({
+                    ...editingMeal,
+                    instructions: e.target.value
+                      .split('\n')
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
                 }
                 className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"
               />
@@ -330,6 +359,18 @@ export function MealsView({
             </button>
           </form>
         </div>
+      )}
+      {/* Recipe & Instructions Modal */}
+      {inspectingMeal && (
+        <MealDetailModal
+          meal={inspectingMeal as MealDetailData}
+          onClose={() => setInspectingMeal(null)}
+          onEdit={() => {
+            setAutoCalcKcal(true);
+            setShowWorldSearch(false);
+            setEditingMeal(inspectingMeal);
+          }}
+        />
       )}
     </div>
   );

@@ -8,6 +8,10 @@ import {
   Utensils,
   X,
 } from 'lucide-react';
+import {
+  MealDetailModal,
+  type MealDetailData,
+} from './components/MealDetailModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ScheduleModal } from './components/ScheduleModal';
 import { SeriesActionModal } from './components/SeriesActionModal';
@@ -66,6 +70,8 @@ export function App() {
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayKey());
   const [quickAddSlot, setQuickAddSlot] = useState<MealSlot | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [inspectingMeal, setInspectingMeal] =
+    useState<MealDetailData | null>(null);
   const [pendingSeriesDelete, setPendingSeriesDelete] =
     useState<ResolvedDayMeal | null>(null);
 
@@ -83,6 +89,23 @@ export function App() {
     } else if (item.source === 'series' && item.seriesId) {
       setPendingSeriesDelete(item);
     }
+  };
+
+  const handleInspectResolvedMeal = (item: ResolvedDayMeal) => {
+    const libraryMeal = item.mealId
+      ? state.meals.find((m) => m.id === item.mealId)
+      : undefined;
+    setInspectingMeal({
+      name: item.name,
+      emoji: item.emoji,
+      calories: item.calories,
+      protein: item.protein,
+      carbs: item.carbs,
+      fat: item.fat,
+      servings: item.servings,
+      notes: libraryMeal?.notes,
+      instructions: libraryMeal?.instructions,
+    });
   };
 
   const navItems: Array<{ id: Tab; label: string; icon: typeof CheckCircle2 }> =
@@ -170,6 +193,7 @@ export function App() {
             stats={stats}
             onToggleMeal={toggleMealEaten}
             onDeleteMeal={handleDeleteResolvedMeal}
+            onInspectMeal={handleInspectResolvedMeal}
             onOpenQuickAdd={(slot) => setQuickAddSlot(slot)}
             onOpenSchedule={() => setShowScheduleModal(true)}
           />
@@ -182,6 +206,7 @@ export function App() {
             onSelectDate={setSelectedDate}
             onToggleMeal={toggleMealEaten}
             onDeleteMeal={handleDeleteResolvedMeal}
+            onInspectMeal={handleInspectResolvedMeal}
             onDeleteSeries={deleteSeries}
             onToggleAutoRotation={toggleAutoWeeklyRotation}
             onOpenSchedule={() => setShowScheduleModal(true)}
@@ -292,6 +317,12 @@ export function App() {
           onDeleteEntireSeries={() =>
             deleteSeries(pendingSeriesDelete.seriesId!)
           }
+        />
+      )}
+      {inspectingMeal && (
+        <MealDetailModal
+          meal={inspectingMeal}
+          onClose={() => setInspectingMeal(null)}
         />
       )}
     </div>

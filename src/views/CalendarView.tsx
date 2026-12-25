@@ -31,6 +31,7 @@ interface CalendarViewProps {
   onSelectDate: (date: string) => void;
   onToggleMeal: (item: ResolvedDayMeal) => void;
   onDeleteMeal: (item: ResolvedDayMeal) => void;
+  onInspectMeal: (item: ResolvedDayMeal) => void;
   onDeleteSeries: (seriesId: string) => void;
   onToggleAutoRotation: () => void;
   onOpenSchedule: () => void;
@@ -45,6 +46,7 @@ export function CalendarView({
   onSelectDate,
   onToggleMeal,
   onDeleteMeal,
+  onInspectMeal,
   onDeleteSeries,
   onToggleAutoRotation,
   onOpenSchedule,
@@ -215,6 +217,7 @@ export function CalendarView({
                 item={item}
                 onToggle={onToggleMeal}
                 onDelete={onDeleteMeal}
+                onInspect={onInspectMeal}
               />
             ))}
           </div>
