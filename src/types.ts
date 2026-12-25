@@ -1,4 +1,4 @@
-export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealSlot = 'breakfast' | 'lunch' | 'snack';
 
 export interface Meal {
   id: string;

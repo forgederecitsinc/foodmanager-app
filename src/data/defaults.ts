@@ -76,7 +76,7 @@ export const DEFAULT_MEALS: Meal[] = [
     protein: 40,
     carbs: 35,
     fat: 30,
-    defaultSlot: 'dinner',
+    defaultSlot: 'lunch',
     notes: '200g butterflied lamb, 200g potatoes, 10g beef tallow, lemon, dried rosemary, salt & pepper',
   },
   {
@@ -87,7 +87,7 @@ export const DEFAULT_MEALS: Meal[] = [
     protein: 44,
     carbs: 36,
     fat: 26,
-    defaultSlot: 'dinner',
+    defaultSlot: 'lunch',
     notes: '220g chicken wings, 150g cooked quinoa, 100g tomatoes, 100g mushrooms, lemon, dried rosemary, 8g olive oil, salt & pepper',
   },
   {
@@ -122,7 +122,7 @@ export const DEFAULT_TEMPLATES: DayTemplate[] = [
     items: [
       { mealId: 'meal-omelette-rava', slot: 'breakfast', servings: 1 },
       { mealId: 'meal-lemon-chicken-quinoa', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'dinner', servings: 1 },
+      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'lunch', servings: 1 },
       { mealId: 'meal-berry-milkshake', slot: 'snack', servings: 1 },
     ],
   },
@@ -133,7 +133,7 @@ export const DEFAULT_TEMPLATES: DayTemplate[] = [
     items: [
       { mealId: 'meal-berry-oats', slot: 'breakfast', servings: 1 },
       { mealId: 'meal-tallow-chicken-barley', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-wings-quinoa', slot: 'dinner', servings: 1 },
+      { mealId: 'meal-wings-quinoa', slot: 'lunch', servings: 1 },
       { mealId: 'meal-orange-choc-almonds', slot: 'snack', servings: 1 },
     ],
   },
@@ -144,7 +144,7 @@ export const DEFAULT_TEMPLATES: DayTemplate[] = [
     items: [
       { mealId: 'meal-rava-berry-porridge', slot: 'breakfast', servings: 1 },
       { mealId: 'meal-chicken-brown-rice', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'dinner', servings: 1 },
+      { mealId: 'meal-rosemary-lamb-potatoes', slot: 'lunch', servings: 1 },
       { mealId: 'meal-orange-choc-almonds', slot: 'snack', servings: 1 },
     ],
   },
@@ -216,7 +216,7 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-export const CURRENT_DATA_VERSION = 4;
+export const CURRENT_DATA_VERSION = 5;
 
 const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-oatmeal',
@@ -247,15 +247,25 @@ export function migrateState(state: AppState): AppState {
   }
 
   const defaultMealIds = new Set(DEFAULT_MEALS.map((m) => m.id));
-  const customMeals = (state.meals ?? []).filter(
-    (m) => !LEGACY_DEFAULT_MEAL_IDS.has(m.id) && !defaultMealIds.has(m.id)
-  );
+  const normalizeSlot = (slot?: string): Meal['defaultSlot'] =>
+    slot === 'breakfast' || slot === 'lunch' || slot === 'snack'
+      ? slot
+      : 'lunch';
+
+  const customMeals = (state.meals ?? [])
+    .filter((m) => !LEGACY_DEFAULT_MEAL_IDS.has(m.id) && !defaultMealIds.has(m.id))
+    .map((m) => ({ ...m, defaultSlot: normalizeSlot(m.defaultSlot) }));
 
   const defaultTemplateIds = new Set(DEFAULT_TEMPLATES.map((t) => t.id));
-  const customTemplates = (state.templates ?? []).filter(
-    (t) =>
-      !LEGACY_DEFAULT_TEMPLATE_IDS.has(t.id) && !defaultTemplateIds.has(t.id)
-  );
+  const customTemplates = (state.templates ?? [])
+    .filter(
+      (t) =>
+        !LEGACY_DEFAULT_TEMPLATE_IDS.has(t.id) && !defaultTemplateIds.has(t.id)
+    )
+    .map((t) => ({
+      ...t,
+      items: t.items.map((it) => ({ ...it, slot: normalizeSlot(it.slot) })),
+    }));
 
   const existingAchMap = new Map(
     (state.achievements ?? []).map((a) => [a.id, a])
@@ -301,7 +311,14 @@ export function migrateState(state: AppState): AppState {
     updatedAt: new Date().toISOString(),
     meals: [...DEFAULT_MEALS, ...customMeals],
     templates: [...DEFAULT_TEMPLATES, ...customTemplates],
-    series: migratedSeries,
+    series: migratedSeries.map((s) => ({
+      ...s,
+      slot: s.slot ? normalizeSlot(s.slot) : undefined,
+    })),
+    entries: (state.entries ?? []).map((e) => ({
+      ...e,
+      slot: normalizeSlot(e.slot),
+    })),
     achievements: [...mergedDefaultAchs, ...customAchs],
   };
 }

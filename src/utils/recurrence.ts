@@ -133,8 +133,7 @@ export function getResolvedMealsForDate(
   const slotOrder: Record<MealSlot, number> = {
     breakfast: 0,
     lunch: 1,
-    dinner: 2,
-    snack: 3,
+    snack: 2,
   };
   resolved.sort((a, b) => slotOrder[a.slot] - slotOrder[b.slot]);
   return resolved;

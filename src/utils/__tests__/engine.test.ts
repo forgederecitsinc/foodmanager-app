@@ -145,7 +145,7 @@ describe('Recurrence & Meal Resolution', () => {
         protein: 50,
         carbs: 50,
         fat: 15,
-        slot: 'dinner',
+        slot: 'lunch',
         servings: 1,
         eaten: true,
       }
