@@ -98,7 +98,7 @@ export const DEFAULT_MEALS: Meal[] = [
     protein: 10,
     carbs: 36,
     fat: 13,
-    defaultSlot: 'snack',
+    defaultSlot: 'breakfast',
     notes: '1 orange, 25g chocolate covered almonds, 200ml 2% milk',
   },
   {
@@ -109,7 +109,7 @@ export const DEFAULT_MEALS: Meal[] = [
     protein: 14,
     carbs: 26,
     fat: 17,
-    defaultSlot: 'snack',
+    defaultSlot: 'breakfast',
     notes: '300ml 3% milk, 120g frozen strawberries & blueberries, 15g almonds',
   },
 ];
@@ -123,7 +123,7 @@ export const DEFAULT_TEMPLATES: DayTemplate[] = [
       { mealId: 'meal-omelette-rava', slot: 'breakfast', servings: 1 },
       { mealId: 'meal-lemon-chicken-quinoa', slot: 'lunch', servings: 1 },
       { mealId: 'meal-rosemary-lamb-potatoes', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-berry-milkshake', slot: 'snack', servings: 1 },
+      { mealId: 'meal-berry-milkshake', slot: 'breakfast', servings: 1 },
     ],
   },
   {
@@ -134,7 +134,7 @@ export const DEFAULT_TEMPLATES: DayTemplate[] = [
       { mealId: 'meal-berry-oats', slot: 'breakfast', servings: 1 },
       { mealId: 'meal-tallow-chicken-barley', slot: 'lunch', servings: 1 },
       { mealId: 'meal-wings-quinoa', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-orange-choc-almonds', slot: 'snack', servings: 1 },
+      { mealId: 'meal-orange-choc-almonds', slot: 'breakfast', servings: 1 },
     ],
   },
   {
@@ -145,7 +145,7 @@ export const DEFAULT_TEMPLATES: DayTemplate[] = [
       { mealId: 'meal-rava-berry-porridge', slot: 'breakfast', servings: 1 },
       { mealId: 'meal-chicken-brown-rice', slot: 'lunch', servings: 1 },
       { mealId: 'meal-rosemary-lamb-potatoes', slot: 'lunch', servings: 1 },
-      { mealId: 'meal-orange-choc-almonds', slot: 'snack', servings: 1 },
+      { mealId: 'meal-orange-choc-almonds', slot: 'breakfast', servings: 1 },
     ],
   },
 ];
@@ -216,7 +216,7 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-export const CURRENT_DATA_VERSION = 5;
+export const CURRENT_DATA_VERSION = 6;
 
 const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-oatmeal',
@@ -248,9 +248,7 @@ export function migrateState(state: AppState): AppState {
 
   const defaultMealIds = new Set(DEFAULT_MEALS.map((m) => m.id));
   const normalizeSlot = (slot?: string): Meal['defaultSlot'] =>
-    slot === 'breakfast' || slot === 'lunch' || slot === 'snack'
-      ? slot
-      : 'lunch';
+    slot === 'breakfast' || slot === 'lunch' ? slot : 'lunch';
 
   const customMeals = (state.meals ?? [])
     .filter((m) => !LEGACY_DEFAULT_MEAL_IDS.has(m.id) && !defaultMealIds.has(m.id))

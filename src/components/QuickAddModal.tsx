@@ -143,7 +143,6 @@ export function QuickAddModal({
                 >
                   <option value="breakfast">Breakfast</option>
                   <option value="lunch">Lunch</option>
-                  <option value="snack">Snack</option>
                 </select>
               </div>
               <div className="flex items-end pb-2">
@@ -211,7 +210,6 @@ export function QuickAddModal({
                     >
                       <option value="breakfast">Breakfast</option>
                       <option value="lunch">Lunch</option>
-                      <option value="snack">Snack</option>
                     </select>
                   </div>
                   <div>
@@ -301,7 +299,6 @@ export function QuickAddModal({
                     >
                       <option value="breakfast">Breakfast</option>
                       <option value="lunch">Lunch</option>
-                      <option value="snack">Snack</option>
                     </select>
                   </div>
                   <div>

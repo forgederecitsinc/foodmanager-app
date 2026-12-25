@@ -29,7 +29,6 @@ interface TodayViewProps {
 const SLOTS: Array<{ id: MealSlot; label: string; emoji: string }> = [
   { id: 'breakfast', label: 'Breakfast', emoji: '🌅' },
   { id: 'lunch', label: 'Lunch', emoji: '☀️' },
-  { id: 'snack', label: 'Snacks', emoji: '🍎' },
 ];
 
 export function TodayView({

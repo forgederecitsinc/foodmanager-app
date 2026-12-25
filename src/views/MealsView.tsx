@@ -368,7 +368,6 @@ export function MealsView({
                 >
                   <option value="breakfast">Breakfast</option>
                   <option value="lunch">Lunch</option>
-                  <option value="snack">Snack</option>
                 </select>
               </div>
               <div>
@@ -512,7 +511,6 @@ export function MealsView({
                   >
                     <option value="breakfast">Breakfast</option>
                     <option value="lunch">Lunch</option>
-                    <option value="snack">Snack</option>
                   </select>
                   <select
                     value={item.mealId}

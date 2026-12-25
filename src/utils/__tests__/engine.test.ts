@@ -183,7 +183,7 @@ describe('Recurrence & Meal Resolution', () => {
           protein: 30,
           carbs: 20,
           fat: 10,
-          defaultSlot: 'snack' as const,
+          defaultSlot: 'breakfast' as const,
         },
       ],
       series: [],
