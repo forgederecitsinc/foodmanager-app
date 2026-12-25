@@ -51,6 +51,8 @@ export function App() {
     updateGoals,
     setTheme,
     setWaterForDate,
+    toggleAutoWeeklyRotation,
+    excludeAutoKey,
     toggleGroceryItem,
     addExtraGroceryItem,
     toggleExtraGroceryItem,
@@ -76,6 +78,8 @@ export function App() {
   const handleDeleteResolvedMeal = (item: ResolvedDayMeal) => {
     if (item.source === 'entry' && item.entryId) {
       deleteEntry(item.entryId);
+    } else if (item.seriesId === 'auto-weekly') {
+      excludeAutoKey(item.key);
     } else if (item.source === 'series' && item.seriesId) {
       setPendingSeriesDelete(item);
     }
@@ -179,6 +183,7 @@ export function App() {
             onToggleMeal={toggleMealEaten}
             onDeleteMeal={handleDeleteResolvedMeal}
             onDeleteSeries={deleteSeries}
+            onToggleAutoRotation={toggleAutoWeeklyRotation}
             onOpenSchedule={() => setShowScheduleModal(true)}
             onOpenQuickAdd={(slot) => setQuickAddSlot(slot)}
           />

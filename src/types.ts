@@ -122,6 +122,8 @@ export interface AppState {
   /** Key: `${date}::${seriesId}::${slot}::${mealId}` -> ISO timestamp */
   eatenOccurrences: Record<string, string>;
   waterByDate?: Record<string, number>;
+  autoWeeklyRotation?: boolean;
+  excludedAutoKeys?: string[];
   achievements: Achievement[];
   groceryChecked?: Record<string, boolean>;
   extraGroceryItems?: ExtraGroceryItem[];

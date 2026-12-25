@@ -188,7 +188,77 @@ export const DEFAULT_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-export const CURRENT_DATA_VERSION = 8;
+export interface WeeklyPlanDay {
+  breakfast: string;
+  lunch: string;
+}
+
+export interface WeeklyRotation {
+  name: string;
+  /** Index 0 = Monday .. 6 = Sunday */
+  days: [
+    WeeklyPlanDay,
+    WeeklyPlanDay,
+    WeeklyPlanDay,
+    WeeklyPlanDay,
+    WeeklyPlanDay,
+    WeeklyPlanDay,
+    WeeklyPlanDay,
+  ];
+}
+
+export const WEEKLY_ROTATIONS: WeeklyRotation[] = [
+  {
+    name: 'Week 1 · Quinoa & Lamb',
+    days: [
+      { breakfast: 'meal-berry-oats', lunch: 'meal-lemon-chicken-quinoa' },
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-rosemary-lamb-potatoes' },
+      { breakfast: 'meal-rava-berry-porridge', lunch: 'meal-tallow-chicken-barley' },
+      { breakfast: 'meal-berry-oats', lunch: 'meal-wings-quinoa' },
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-chicken-brown-rice' },
+      { breakfast: 'meal-berry-milkshake', lunch: 'meal-rosemary-lamb-potatoes' },
+      { breakfast: 'meal-orange-choc-almonds', lunch: 'meal-lemon-chicken-quinoa' },
+    ],
+  },
+  {
+    name: 'Week 2 · Barley & Wings',
+    days: [
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-tallow-chicken-barley' },
+      { breakfast: 'meal-berry-oats', lunch: 'meal-wings-quinoa' },
+      { breakfast: 'meal-orange-choc-almonds', lunch: 'meal-rosemary-lamb-potatoes' },
+      { breakfast: 'meal-rava-berry-porridge', lunch: 'meal-lemon-chicken-quinoa' },
+      { breakfast: 'meal-berry-oats', lunch: 'meal-chicken-brown-rice' },
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-wings-quinoa' },
+      { breakfast: 'meal-berry-milkshake', lunch: 'meal-tallow-chicken-barley' },
+    ],
+  },
+  {
+    name: 'Week 3 · Brown Rice & Rava',
+    days: [
+      { breakfast: 'meal-rava-berry-porridge', lunch: 'meal-chicken-brown-rice' },
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-lemon-chicken-quinoa' },
+      { breakfast: 'meal-berry-oats', lunch: 'meal-rosemary-lamb-potatoes' },
+      { breakfast: 'meal-berry-milkshake', lunch: 'meal-tallow-chicken-barley' },
+      { breakfast: 'meal-rava-berry-porridge', lunch: 'meal-wings-quinoa' },
+      { breakfast: 'meal-orange-choc-almonds', lunch: 'meal-chicken-brown-rice' },
+      { breakfast: 'meal-berry-oats', lunch: 'meal-rosemary-lamb-potatoes' },
+    ],
+  },
+  {
+    name: "Week 4 · Chef's Mix",
+    days: [
+      { breakfast: 'meal-berry-oats', lunch: 'meal-rosemary-lamb-potatoes' },
+      { breakfast: 'meal-rava-berry-porridge', lunch: 'meal-wings-quinoa' },
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-chicken-brown-rice' },
+      { breakfast: 'meal-orange-choc-almonds', lunch: 'meal-lemon-chicken-quinoa' },
+      { breakfast: 'meal-berry-milkshake', lunch: 'meal-tallow-chicken-barley' },
+      { breakfast: 'meal-berry-oats', lunch: 'meal-lemon-chicken-quinoa' },
+      { breakfast: 'meal-omelette-rava', lunch: 'meal-wings-quinoa' },
+    ],
+  },
+];
+
+export const CURRENT_DATA_VERSION = 9;
 
 const LEGACY_DEFAULT_MEAL_IDS = new Set([
   'meal-oatmeal',
@@ -249,6 +319,7 @@ export function migrateState(state: AppState): AppState {
       ...e,
       slot: normalizeSlot(e.slot),
     })),
+    autoWeeklyRotation: state.autoWeeklyRotation ?? true,
     achievements: [...mergedDefaultAchs, ...customAchs],
   };
 }
@@ -268,6 +339,8 @@ export function createInitialState(): AppState {
     series: [],
     entries: [],
     eatenOccurrences: {},
+    autoWeeklyRotation: true,
+    excludedAutoKeys: [],
     achievements: DEFAULT_ACHIEVEMENTS,
     theme: 'system',
   };

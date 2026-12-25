@@ -19,7 +19,11 @@ import {
   getTodayKey,
   parseDateKey,
 } from '../utils/date';
-import { getDayTotals, getResolvedMealsForDate } from '../utils/recurrence';
+import {
+  getDayTotals,
+  getResolvedMealsForDate,
+  getWeeklyRotationForDate,
+} from '../utils/recurrence';
 
 interface CalendarViewProps {
   state: AppState;
@@ -28,11 +32,12 @@ interface CalendarViewProps {
   onToggleMeal: (item: ResolvedDayMeal) => void;
   onDeleteMeal: (item: ResolvedDayMeal) => void;
   onDeleteSeries: (seriesId: string) => void;
+  onToggleAutoRotation: () => void;
   onOpenSchedule: () => void;
   onOpenQuickAdd: (slot: MealSlot) => void;
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function CalendarView({
   state,
@@ -41,6 +46,7 @@ export function CalendarView({
   onToggleMeal,
   onDeleteMeal,
   onDeleteSeries,
+  onToggleAutoRotation,
   onOpenSchedule,
   onOpenQuickAdd,
 }: CalendarViewProps) {
@@ -70,6 +76,11 @@ export function CalendarView({
     [state, selectedDate]
   );
   const selectedTotals = getDayTotals(selectedMeals);
+  const weekRotation = useMemo(
+    () => getWeeklyRotationForDate(selectedDate),
+    [selectedDate]
+  );
+  const autoEnabled = state.autoWeeklyRotation !== false;
 
   const describeSeries = (s: MealPlanSeries) => {
     const meal = state.meals.find((m) => m.id === s.mealId);
@@ -208,6 +219,29 @@ export function CalendarView({
             ))}
           </div>
         )}
+      </div>
+
+      {/* Weekly Auto-Rotation Status */}
+      <div className="rounded-2xl bg-white dark:bg-zinc-900/80 p-4 border border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+            Weekly Rotation · Mon–Sun
+          </div>
+          <div className="text-sm font-semibold mt-0.5">
+            {autoEnabled ? weekRotation.rotation.name : 'Paused'}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onToggleAutoRotation}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
+            autoEnabled
+              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+          }`}
+        >
+          {autoEnabled ? 'Auto On' : 'Auto Off'}
+        </button>
       </div>
 
       {/* Active Repeating Schedules */}

@@ -1,3 +1,4 @@
+import { WEEKLY_ROTATIONS, type WeeklyRotation } from '../data/defaults';
 import type {
   AppState,
   Meal,
@@ -5,7 +6,27 @@ import type {
   MealSlot,
   ResolvedDayMeal,
 } from '../types';
-import { getWeekday, parseDateKey } from './date';
+import {
+  getMondayDayIndex,
+  getMondayWeekIndex,
+  getWeekday,
+  parseDateKey,
+} from './date';
+
+export function getWeeklyRotationForDate(dateKey: string): {
+  weekIndex: number;
+  rotation: WeeklyRotation;
+  dayIndex: number;
+} {
+  const rawWeek = getMondayWeekIndex(dateKey);
+  const len = WEEKLY_ROTATIONS.length;
+  const weekIndex = ((rawWeek % len) + len) % len;
+  return {
+    weekIndex,
+    rotation: WEEKLY_ROTATIONS[weekIndex],
+    dayIndex: getMondayDayIndex(dateKey),
+  };
+}
 
 export function makeOccurrenceKey(
   date: string,
@@ -54,6 +75,36 @@ export function getResolvedMealsForDate(
 ): ResolvedDayMeal[] {
   const mealMap = new Map(state.meals.map((m) => [m.id, m]));
   const resolved: ResolvedDayMeal[] = [];
+
+  if (state.autoWeeklyRotation !== false) {
+    const { rotation, dayIndex } = getWeeklyRotationForDate(dateKey);
+    const dayPlan = rotation.days[dayIndex];
+    const excludedSet = new Set(state.excludedAutoKeys ?? []);
+
+    for (const slot of ['breakfast', 'lunch'] as const) {
+      const mealId = dayPlan[slot];
+      const meal = mealMap.get(mealId);
+      if (!meal) continue;
+      const key = makeOccurrenceKey(dateKey, 'auto-weekly', slot, meal.id, 0);
+      if (excludedSet.has(key)) continue;
+      const eatenAt = state.eatenOccurrences[key];
+      const nutr = scaleNutrition(meal, 1);
+      resolved.push({
+        key,
+        source: 'series',
+        seriesId: 'auto-weekly',
+        mealId: meal.id,
+        date: dateKey,
+        name: meal.name,
+        emoji: meal.emoji,
+        ...nutr,
+        slot,
+        servings: 1,
+        eaten: Boolean(eatenAt),
+        eatenAt,
+      });
+    }
+  }
 
   for (const s of state.series) {
     if (!seriesMatchesDate(s, dateKey)) continue;

@@ -391,6 +391,23 @@ export function useAppState() {
     [mutate]
   );
 
+  const toggleAutoWeeklyRotation = useCallback(() => {
+    mutate((prev) => ({
+      ...prev,
+      autoWeeklyRotation: prev.autoWeeklyRotation === false,
+    }));
+  }, [mutate]);
+
+  const excludeAutoKey = useCallback(
+    (key: string) => {
+      mutate((prev) => ({
+        ...prev,
+        excludedAutoKeys: [...(prev.excludedAutoKeys ?? []), key],
+      }));
+    },
+    [mutate]
+  );
+
   const clearCheckedGrocery = useCallback(() => {
     mutate((prev) => ({
       ...prev,
@@ -430,6 +447,8 @@ export function useAppState() {
     updateGoals,
     setTheme,
     setWaterForDate,
+    toggleAutoWeeklyRotation,
+    excludeAutoKey,
     toggleGroceryItem,
     addExtraGroceryItem,
     toggleExtraGroceryItem,

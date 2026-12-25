@@ -15,7 +15,15 @@ interface ScheduleModalProps {
   onSave: (series: Omit<MealPlanSeries, 'id' | 'excludedDates'>) => void;
 }
 
-const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const WEEKDAY_LABELS: Array<{ day: number; label: string }> = [
+  { day: 1, label: 'Mo' },
+  { day: 2, label: 'Tu' },
+  { day: 3, label: 'We' },
+  { day: 4, label: 'Th' },
+  { day: 5, label: 'Fr' },
+  { day: 6, label: 'Sa' },
+  { day: 0, label: 'Su' },
+];
 
 export function ScheduleModal({
   initialDate,
@@ -170,20 +178,20 @@ export function ScheduleModal({
                 Select Days
               </label>
               <div className="flex justify-between gap-1">
-                {WEEKDAY_LABELS.map((lbl, idx) => {
-                  const active = weekdays.includes(idx);
+                {WEEKDAY_LABELS.map(({ day, label }) => {
+                  const active = weekdays.includes(day);
                   return (
                     <button
-                      key={lbl}
+                      key={label}
                       type="button"
-                      onClick={() => toggleWeekday(idx)}
+                      onClick={() => toggleWeekday(day)}
                       className={`w-9 h-9 rounded-full text-xs font-semibold transition ${
                         active
                           ? 'bg-emerald-500 text-white'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                       }`}
                     >
-                      {lbl}
+                      {label}
                     </button>
                   );
                 })}

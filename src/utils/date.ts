@@ -38,7 +38,8 @@ export function formatReadableDate(dateKey: string): string {
 
 export function getMonthGridDays(year: number, monthIndex: number): string[] {
   const firstDay = new Date(year, monthIndex, 1);
-  const startOffset = firstDay.getDay(); // 0 = Sun
+  // Monday = 0 .. Sunday = 6
+  const startOffset = (firstDay.getDay() + 6) % 7;
   const gridStart = new Date(year, monthIndex, 1 - startOffset);
   const days: string[] = [];
   for (let i = 0; i < 42; i++) {
@@ -47,6 +48,20 @@ export function getMonthGridDays(year: number, monthIndex: number): string[] {
     days.push(toDateKey(d));
   }
   return days;
+}
+
+export function getMondayDayIndex(dateKey: string): number {
+  return (parseDateKey(dateKey).getDay() + 6) % 7;
+}
+
+export function getMondayWeekIndex(dateKey: string): number {
+  // 1970-01-05 is a Monday
+  const d = parseDateKey(dateKey);
+  const utcDays = Math.floor(
+    Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / (1000 * 60 * 60 * 24)
+  );
+  // 1970-01-05 is day 4 since 1970-01-01
+  return Math.floor((utcDays - 4) / 7);
 }
 
 export function getWeekDays(anchorDateKey: string): string[] {

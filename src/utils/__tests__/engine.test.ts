@@ -4,7 +4,7 @@ import {
   createInitialState,
   migrateState,
 } from '../../data/defaults';
-import { addDays, getTodayKey } from '../date';
+import { addDays, getMonthGridDays, getTodayKey } from '../date';
 import {
   computeGamificationStats,
   evaluateAchievements,
@@ -18,6 +18,7 @@ import { buildGroceryList } from '../grocery';
 import {
   getDayTotals,
   getResolvedMealsForDate,
+  getWeeklyRotationForDate,
   makeOccurrenceKey,
   seriesMatchesDate,
 } from '../recurrence';
@@ -65,6 +66,7 @@ describe('Recurrence & Meal Resolution', () => {
 
   it('computes eaten totals and unlocks First Bite achievement', () => {
     const state = createInitialState();
+    state.autoWeeklyRotation = false;
     const today = getTodayKey();
     state.meals.push({
       id: 'm-test',
@@ -201,6 +203,7 @@ describe('Recurrence & Meal Resolution', () => {
 
   it('builds aggregated grocery list from scheduled calendar meals', () => {
     const state = createInitialState();
+    state.autoWeeklyRotation = false;
     const today = getTodayKey();
     state.series.push({
       id: 's-oats',
@@ -240,5 +243,23 @@ describe('Recurrence & Meal Resolution', () => {
     });
     expect(stats.waterGoalDays).toBe(5);
     expect(stats.totalXp).toBe(5 * 15 + 150); // 5 days * 15 XP + 150 achievement
+  });
+
+  it('starts calendar on Monday and rotates to a new meal plan every Monday', () => {
+    const grid = getMonthGridDays(2026, 11); // December 2026
+    // First cell must be a Monday (getDay() === 1)
+    const [y, m, d] = grid[0].split('-').map(Number);
+    expect(new Date(y, m - 1, d).getDay()).toBe(1);
+
+    // 2026-12-27 is Sunday; 2026-12-28 is Monday
+    const sundayPlan = getWeeklyRotationForDate('2026-12-27');
+    const mondayPlan = getWeeklyRotationForDate('2026-12-28');
+    expect(sundayPlan.dayIndex).toBe(6); // Sunday
+    expect(mondayPlan.dayIndex).toBe(0); // Monday
+    expect(mondayPlan.weekIndex).not.toBe(sundayPlan.weekIndex);
+
+    const state = createInitialState();
+    const monMeals = getResolvedMealsForDate(state, '2026-12-28');
+    expect(monMeals.length).toBe(2); // 1 breakfast + 1 lunch
   });
 });
